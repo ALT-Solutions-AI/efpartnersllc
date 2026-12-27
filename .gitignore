@@ -1,0 +1,25 @@
+# Only the concept website belongs in this repository. Local review material,
+# the separate editor demo and generated builds stay outside version control.
+/*
+!/.gitignore
+!/.github/
+/.github/*
+!/.github/README.md
+!/build.py
+!/content.py
+!/preview.py
+!/deploy/
+/deploy/*
+!/deploy/vercel.json
+!/static/
+
+# Retired portraits are kept locally and excluded by the site generator.
+/static/assets/carlea.webp
+/static/assets/christian.webp
+/static/assets/craig.webp
+/static/assets/kirstin.webp
+
+.DS_Store
+.env*
+__pycache__/
+*.pyc
