@@ -24,6 +24,6 @@ Open [the local preview](http://127.0.0.1:4328/). Rebuild after editing the sour
 
 ## Publication
 
-Build in a clean checkout so the generated `dist/` contains only current pages and assets. For an approved release, stage the contents of `dist/` and a copy of `deploy/vercel.json` at the root of an isolated upload folder. That configuration keeps trailing slashes and the concept's noindex header. Publish only the staged folder to the existing `efpartnersllc` Vercel project.
+Vercel builds each push or merge to `main` and publishes the successful build to [efpartnersllc.vercel.app](https://efpartnersllc.vercel.app/). To review changes before they go live, push a separate branch and open its Vercel preview from GitHub.
 
-GitHub stores the source. Publication is a separate step.
+The root `vercel.json` runs `python3 -B build.py`, serves only `dist/` and keeps trailing slashes and the noindex header. After publishing, check the Vercel status on the GitHub commit and open the live site to verify your changes.

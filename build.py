@@ -1,4 +1,4 @@
-"""Rebuild the local, noindex concept with Python 3. No packages or network needed."""
+"""Build the noindex EF Partners site in dist/ for Vercel and local previews."""
 
 from html import escape
 from pathlib import Path
