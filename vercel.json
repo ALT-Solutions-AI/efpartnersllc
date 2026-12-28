@@ -1,4 +1,7 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python3 -B build.py",
+  "outputDirectory": "dist",
   "trailingSlash": true,
   "headers": [
     {

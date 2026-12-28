@@ -8,9 +8,7 @@
 !/build.py
 !/content.py
 !/preview.py
-!/deploy/
-/deploy/*
-!/deploy/vercel.json
+!/vercel.json
 !/static/
 
 # Retired portraits are kept locally and excluded by the site generator.
