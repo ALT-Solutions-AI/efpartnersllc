@@ -125,8 +125,8 @@ def header(slug):
           <a href="https://www.efpartnersllc.com/agents">Agent Resources</a>
         </nav>
         <div class="header-actions">
-          {social_links()}
           <a class="button contact-link" href="{contact_href}">Get in Touch</a>
+          {social_links()}
         </div>
         <button class="menu-toggle" aria-controls="navigation" aria-expanded="false"><span>Menu</span><i></i></button>
       </div>
