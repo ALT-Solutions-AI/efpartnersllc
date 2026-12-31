@@ -69,21 +69,14 @@ desktop.addEventListener("change", () => {
 window.addEventListener("pageshow", () => setMenu(false));
 
 function startFilm(video) {
-  const toggle = document.querySelector(".film-toggle");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const saveData = navigator.connection?.saveData;
   if (!video.canPlayType("video/mp4")) return;
-  let enabled = !motion.matches && !saveData;
+  let blocked = false;
   let visible = false;
 
-  function reflectPlayback() {
-    const paused = video.paused;
-    toggle.classList.toggle("paused", paused);
-    toggle.setAttribute("aria-label", paused ? "Play background video" : "Pause background video");
-  }
-
   function sync() {
-    if (!visible || !enabled || document.hidden) {
+    if (!visible || motion.matches || saveData || blocked || document.hidden) {
       video.pause();
       return;
     }
@@ -92,36 +85,18 @@ function startFilm(video) {
       video.src = matchMedia("(max-width: 720px)").matches ? video.dataset.small : video.dataset.wide;
     }
     video.play().catch(error => {
-      if (error.name !== "AbortError") enabled = false;
-      reflectPlayback();
+      if (error.name !== "AbortError") blocked = true;
     });
   }
 
-  video.addEventListener("timeupdate", () => {
-    if (video.duration && !motion.matches) {
-      toggle.style.setProperty("--remaining", 1 - video.currentTime / video.duration);
-    }
-  });
   video.addEventListener("playing", () => {
     video.classList.add("ready");
-    reflectPlayback();
   });
-  video.addEventListener("pause", reflectPlayback);
   video.addEventListener("error", () => {
-    enabled = false;
+    blocked = true;
     video.classList.remove("ready");
-    toggle.hidden = true;
   });
-  toggle.addEventListener("click", () => {
-    enabled = video.paused;
-    sync();
-  });
-  motion.addEventListener("change", () => {
-    if (motion.matches) {
-      enabled = false;
-      sync();
-    }
-  });
+  motion.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   // A strip of film hidden behind the sticky header is no longer in view.
   let visibility;
@@ -135,7 +110,6 @@ function startFilm(video) {
   }
   if ("ResizeObserver" in window) new ResizeObserver(watchFilm).observe(header);
   else watchFilm();
-  toggle.hidden = false;
 }
 
 const film = document.getElementById("austin-film");
@@ -149,103 +123,195 @@ if (film && "IntersectionObserver" in window) {
   }
 }
 
-function startCarousel(section, show, controls) {
-  const stage = section.querySelector(".quote-stage, .agent-stage");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const interval = 8000;
-  let visible = false;
-  let gesture = null;
-  let timer;
-
-  function step(direction) {
-    const current = controls.findIndex(button => button.getAttribute("aria-pressed") === "true");
-    const next = (current + direction + controls.length) % controls.length;
-    show(controls[next].dataset.show);
-  }
+function startCarousel(section) {
+  const stage = section.querySelector("[data-stage], .quote-stage");
+  const panels = Array.from(stage.querySelectorAll("[data-panel]"));
+  if (panels.length < 2) return;
+  const controls = Array.from(section.querySelectorAll("[data-show]"));
+  const steps = section.querySelector(".step-buttons");
+  const multi = stage.matches(".preview-strip");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const interval = section.hasAttribute("data-cycle") ? Number(section.dataset.cycle) || 8000 : 0;
+  let index = 0, count = 0, visible = false;
+  const progress = section.querySelector(".gallery-progress input");
+  const current = section.querySelector("[data-current]");
+  const rotation = section.querySelector("[data-rotation]");
+  let paused = false;
+  let timer, gesture, swipedAt = -Infinity;
+  stage.classList.add("switching");
+  section.style.setProperty("--duration", interval + "ms");
 
   function schedule() {
     clearTimeout(timer);
-    // Let visitors follow a focused profile link before changing its destination.
-    const playing = visible && !reducedMotion.matches && !document.hidden &&
-      !gesture && !stage.contains(document.activeElement);
+    const playing = Boolean(interval && visible && !motion.matches && !document.hidden &&
+      !paused && !gesture && count < panels.length && !stage.contains(document.activeElement));
     section.classList.toggle("playing", playing);
     stage.setAttribute("aria-live", playing ? "off" : "polite");
-    if (playing) {
-      timer = setTimeout(() => {
-        step(1);
-        schedule();
-      }, interval);
-    }
+    if (playing) timer = setTimeout(() => show(index + 1), interval);
   }
 
-  section.style.setProperty("--duration", interval + "ms");
-  for (const button of controls) button.addEventListener("click", schedule);
+  function show(next) {
+    if (progress) stage.classList.toggle("sliding", Math.abs(next - index) === 1);
+    index = (next + panels.length) % panels.length;
+    panels.forEach((panel, i) => {
+      const offset = (i - index + panels.length) % panels.length;
+      if (progress) {
+        // Keep one extra slide beyond each edge so a drag never uncovers a gap.
+        const slot = offset > panels.length / 2 ? offset - panels.length : offset;
+        panel.hidden = Math.abs(slot) > 2;
+        if (!panel.hidden) panel.querySelector("img").loading = "eager";
+        panel.style.setProperty("--slot", slot);
+        panel.setAttribute("aria-hidden", String(slot !== 0));
+        return;
+      }
+      panel.hidden = offset >= count;
+      if (panel.hidden) panel.querySelector("video")?.pause();
+    });
+    // DOM order follows the visible portraits, including when the list wraps.
+    if (multi) {
+      const shown = Array.from(stage.querySelectorAll("[data-panel]:not([hidden])"));
+      if (shown.some((item,i) => item !== panels[(index + i) % panels.length])) {
+        for (let i = 0; i < count; i++) stage.append(panels[(index + i) % panels.length]);
+      }
+    }
+    controls.forEach((button, i) => button.setAttribute("aria-pressed", String(index === i)));
+    if (progress) {
+      current.textContent = String(index + 1).padStart(2, "0");
+      progress.value = index + 1;
+      progress.style.setProperty("--progress", (100 * index / (panels.length - 1)) + "%");
+      progress.setAttribute("aria-valuetext", (index + 1) + " of " + panels.length + ". " + panels[index].querySelector("img").alt);
+    }
+    schedule();
+  }
+
+  function pause(value) {
+    paused = value;
+    rotation.classList.toggle("paused", paused);
+    rotation.setAttribute("aria-label", paused ? "Resume slideshow" : "Pause slideshow");
+    schedule();
+  }
+
+  if (rotation) {
+    const expand = section.querySelector("[data-expand]");
+    const dialog = section.querySelector(".full-photo");
+    rotation.hidden = motion.matches;
+    motion.addEventListener("change", () => { rotation.hidden = motion.matches; });
+    rotation.addEventListener("click", () => pause(!paused));
+    section.addEventListener("focusin", event => {
+      if (event.target.closest("[data-step],[data-expand],.gallery-progress")) pause(true);
+    });
+    progress.addEventListener("input", () => {
+      pause(true);
+      show(progress.valueAsNumber - 1);
+    });
+    stage.addEventListener("click", event => {
+      if (event.defaultPrevented) return;
+      const panel = event.target.closest("[data-panel]");
+      if (!panel) return;
+      const slot = Number(panel.style.getPropertyValue("--slot"));
+      if (!slot) expand.click();
+      else {
+        pause(true);
+        show(index + Math.sign(slot));
+      }
+    });
+    expand.hidden = false;
+    expand.addEventListener("click", () => {
+      pause(true);
+      const img = panels[index].querySelector("img").cloneNode();
+      img.loading = "eager";
+      dialog.querySelector("img")?.remove();
+      dialog.append(img);
+      // The native dialog will return focus here, even after a tap on the photo.
+      expand.focus({preventScroll:true});
+      dialog.showModal();
+    });
+  }
+
+  function size() {
+    const next = Math.min(panels.length, Number(getComputedStyle(stage).getPropertyValue("--count")) || 1);
+    if (next === count) return;
+    count = next;
+    if (steps) steps.hidden = count === panels.length;
+    const active = panels.indexOf(document.activeElement);
+    show(active < 0 ? index : active);
+  }
+  size();
+  if (multi && "ResizeObserver" in window) new ResizeObserver(size).observe(stage);
+  for (const button of section.querySelectorAll("[data-step]")) {
+    button.addEventListener("click", () => {
+      if (rotation) pause(true);
+      show(index + Number(button.dataset.step));
+    });
+  }
+  controls.forEach((button, i) => button.addEventListener("click", () => show(i)));
   stage.addEventListener("focusin", schedule);
   stage.addEventListener("focusout", () => requestAnimationFrame(schedule));
   section.addEventListener("keydown", event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || !event.target.closest("[data-step],[data-show],.preview-person,.gallery-tools button")) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    step(event.key === "ArrowRight" ? 1 : -1);
-    section.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
-    schedule();
+    if (rotation) pause(true);
+    const fromPanel = stage.contains(event.target);
+    show(index + (event.key === "ArrowRight" ? 1 : -1));
+    if (fromPanel) panels[index].focus({preventScroll:true});
+    if (controls.length) controls[index].focus({preventScroll:true});
   });
 
-  // Keep vertical scrolling and pinch zoom native while tracking a horizontal swipe.
-  stage.addEventListener("pointerdown", event => {
-    if (!event.isPrimary || event.button !== 0 || event.target.closest("a")) return;
-    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    stage.setPointerCapture(event.pointerId);
-    schedule();
-  });
-  stage.addEventListener("pointermove", event => {
-    if (event.pointerId !== gesture?.id || reducedMotion.matches) return;
-    const dx = event.clientX - gesture.x;
-    if (Math.abs(dx) > Math.abs(event.clientY - gesture.y)) {
-      stage.style.translate = Math.max(-38, Math.min(38, dx * .24)) + "px";
+  // Preserve vertical scrolling and taps while tracking horizontal drags.
+  if (interval) {
+    stage.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0 || count === panels.length) return;
+      gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
+      event.target.setPointerCapture(event.pointerId);
+      schedule();
+    });
+    stage.addEventListener("dragstart", event => event.preventDefault());
+    if (progress) stage.addEventListener("pointermove", event => {
+      if (event.pointerId !== gesture?.id || motion.matches) return;
+      const dx = event.clientX - gesture.x;
+      if (!gesture.dragging && Math.abs(dx) < Math.max(6, Math.abs(event.clientY - gesture.y))) return;
+      if (!gesture.dragging) {
+        gesture.dragging = true;
+        gesture.stride = panels[index].offsetWidth * .82;
+        stage.classList.add("sliding", "dragging");
+      }
+      stage.style.setProperty("--drag", Math.max(-1, Math.min(1, dx / gesture.stride)));
+    });
+    function endGesture(event) {
+      if (event.pointerId !== gesture?.id) return;
+      const dx = event.clientX - gesture.x;
+      const swipe = event.type === "pointerup" && Math.abs(dx) > Math.max(38, Math.abs(event.clientY - gesture.y) * 1.25);
+      if (swipe || gesture.dragging) swipedAt = performance.now();
+      if (progress) {
+        stage.classList.remove("dragging");
+        stage.style.removeProperty("--drag");
+        if (swipe || gesture.dragging) pause(true);
+      }
+      gesture = null;
+      if (swipe) show(index + (dx < 0 ? 1 : -1));
+      else schedule();
     }
-  });
-  stage.addEventListener("pointerup", event => {
-    if (event.pointerId !== gesture?.id) return;
-    const dx = event.clientX - gesture.x;
-    const dy = event.clientY - gesture.y;
-    if (Math.abs(dx) > Math.max(38, Math.abs(dy) * 1.25)) {
-      step(dx < 0 ? 1 : -1);
+    stage.addEventListener("pointerup", endGesture);
+    stage.addEventListener("pointercancel", endGesture);
+    stage.addEventListener("click", event => {
+      if (event.detail && performance.now() - swipedAt < 350) event.preventDefault();
+    }, true);
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= .35;
+        schedule();
+      }, {threshold:.35});
+      observer.observe(stage);
     }
-  });
-  stage.addEventListener("lostpointercapture", event => {
-    if (event.pointerId !== gesture?.id) return;
-    gesture = null;
-    stage.style.removeProperty("translate");
-    schedule();
-  });
-
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= .35;
-    schedule();
-  }, { threshold: .35 });
-  observer.observe(stage);
-  reducedMotion.addEventListener("change", schedule);
-  document.addEventListener("visibilitychange", schedule);
-  window.addEventListener("pagehide", () => clearTimeout(timer));
-  window.addEventListener("pageshow", schedule);
+    motion.addEventListener("change", schedule);
+    document.addEventListener("visibilitychange", schedule);
+    window.addEventListener("pagehide", () => clearTimeout(timer));
+    window.addEventListener("pageshow", schedule);
+  }
 }
 
-for (const section of document.querySelectorAll("[data-switcher]")) {
-  const controls = Array.from(section.querySelectorAll("[data-show]"));
-  const panels = section.querySelectorAll("[data-panel]");
-  panels[0].parentElement.classList.add("switching");
-  function show(name) {
-    for (const panel of panels) panel.hidden = panel.dataset.panel !== name;
-    for (const control of controls) {
-      control.setAttribute("aria-pressed", String(control.dataset.show === name));
-    }
-  }
-  for (const control of controls) {
-    control.addEventListener("click", () => show(control.dataset.show));
-  }
-  show(controls[0].dataset.show);
-  if (section.hasAttribute("data-cycle")) startCarousel(section, show, controls);
-}
+document.querySelectorAll("[data-switcher]").forEach(startCarousel);
 
 function openLinkedPlan() {
   const panel = document.getElementById(location.hash.slice(1));
@@ -324,6 +390,45 @@ for (const form of document.querySelectorAll(".inquiry")) {
   form.querySelector("[data-clear]").addEventListener("click", () => edit(true));
 }
 
+// Still previews open a written overview while the film and captions are pending.
+for (const trigger of document.querySelectorAll(".preview-open,[data-film]")) {
+  const panel = document.getElementById(trigger.dataset.film || trigger.getAttribute("aria-controls"));
+  if (!panel?.showModal) continue;
+  trigger.hidden = false;
+  trigger.addEventListener("click", event => {
+    event.preventDefault();
+    panel.showModal();
+    if (trigger.dataset.film) panel.querySelector("video").play().catch(() => {});
+  });
+  panel.addEventListener("close", () => panel.querySelector("video")?.pause());
+}
+
+// The outline has a longer timeline than the card reveal. Trace it once,
+// even when the visitor jumps straight to the plans from the hero.
+function tracePlanFrames() {
+  const frames = [...document.querySelectorAll(".plan-frame")];
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!frames.length || motion.matches || !("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      target.classList.replace("waiting", "tracing");
+      target.addEventListener("animationend", () => target.classList.remove("tracing"), {once:true});
+    }
+  }, {threshold:.25});
+  for (const frame of frames) {
+    if (frame.getBoundingClientRect().top < innerHeight) continue;
+    frame.classList.add("waiting");
+    observer.observe(frame);
+  }
+  motion.addEventListener("change", () => {
+    observer.disconnect();
+    for (const frame of frames) frame.classList.remove("waiting","tracing");
+  }, {once:true});
+}
+tracePlanFrames();
+
 function startReveals() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   if (reduced.matches || !("IntersectionObserver" in window)) return;
@@ -331,12 +436,20 @@ function startReveals() {
   // Move the agent portrait and story together, leaving the controls in place.
   const agentStage = document.querySelector(".agent-stage");
   const agentThreshold = .14;
-  const cards = ".plan-row > a, .person, .staff-bio, .leader-card";
+  const band = document.querySelector(".agency-band");
+  const bandThreshold = .45;
+  const premiumFeature = document.querySelector(".premium-feature");
+  const filmThreshold = .12;
+  const thresholds = [0];
+  if (agentStage) thresholds.push(agentThreshold);
+  if (band) thresholds.push(bandThreshold);
+  if (premiumFeature) thresholds.push(filmThreshold);
+  const cards = ".plan-row > a, .person, .directory li, .leader-card";
   const targets = [
-    ".split > *", ".benefits .chapter", cards, ".return-link", ".purpose-copy",
+    ".split > *", ".benefits .chapter", cards, ".plan-lead", ".purpose-copy",
     ".featured .chapter h2", ".agent-stage", ".office .chapter", ".quote-layout > h2",
     ".roster > h2", ".profile > div", ".plans", ".more-plans",
-    ".contact-layout > *", ".foot-grid > *"
+    ".contact-layout > *", ".foot-grid > *", ".agency-band > *"
   ];
 
   function finish(item) {
@@ -356,12 +469,14 @@ function startReveals() {
       if (!isIntersecting) continue;
       // A jump or a fast scroll can land directly on the content. Show it immediately.
       const top = boundingClientRect.top;
-      if (top < innerHeight * .5 || isDestination(target)) {
+      if (isDestination(target) || (top < innerHeight * .5 && target !== premiumFeature)) {
         finish(target);
         continue;
       }
       // Wait until enough of the portrait is on screen to see it slide in.
       if (target === agentStage && intersectionRatio < agentThreshold) continue;
+      if (target.parentElement === band && intersectionRatio < bandThreshold) continue;
+      if (target === premiumFeature && intersectionRatio < filmThreshold && top > 0) continue;
       // Use the observer's row positions so wrapped cards start a fresh sequence.
       if (target.matches(cards)) {
         const sameRow = previousCard && previousCard.item === target.previousElementSibling
@@ -373,11 +488,11 @@ function startReveals() {
       observer.unobserve(target);
       target.classList.replace("reveal-pending", "reveal-in");
     }
-  }, { rootMargin: "24px 0px 4px", threshold: agentStage ? [0, agentThreshold] : 0 });
+  }, { rootMargin: "24px 0px 4px", threshold: thresholds });
 
-  // Measure first. Never hide something that has already entered the viewport.
+  // The featured film also enters on first load when it's beside the intro copy.
   const pending = Array.from(document.querySelectorAll(targets.join(","))).filter(item =>
-    item.getBoundingClientRect().top >= innerHeight && !isDestination(item)
+    (item === premiumFeature || item.getBoundingClientRect().top >= innerHeight) && !isDestination(item)
   );
   for (const item of pending) {
     item.classList.add("reveal-pending");
@@ -386,7 +501,7 @@ function startReveals() {
 
   // A swipe or a name selection takes priority over the entrance.
   if (agentStage && pending.includes(agentStage)) {
-    const controls = agentStage.closest(".featured").querySelector(".agent-controls");
+    const controls = agentStage.closest(".featured").querySelector(".agent-controls, .team-navigation");
     const settle = () => finish(agentStage);
     agentStage.addEventListener("pointerdown", settle, { once: true });
     controls.addEventListener("click", settle, { once: true });

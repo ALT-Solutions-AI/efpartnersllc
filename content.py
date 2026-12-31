@@ -53,19 +53,19 @@ LEADERS = {
     "cienna": {
         "name": "Cienna Arrieta", "role": "Market Director",
         "background": "Strength and conditioning coach",
-        "intro": "What a strength coach brings to a sales team",
+        "intro": "What a Strength Coach Brings to a Sales Team",
         "bio": [
             "I was born and raised in El Paso, Texas, and attended Texas A&M, where I played four years of soccer. I graduated with a degree in motor behavior and a minor in psychology. Before starting here, I worked as the head strength coach for D1 Sports Performance for two years.",
             "This career has tested me to truly figure out who I am and who I choose to present myself to others as every day. I’ve found a team worth fighting for while pursuing work that helps others.",
         ],
     },
     "detlynd": {
-        "name": "Detlynd Snow", "role": "Field Director",
+        "name": "Detlynd Snow", "role": "Field Director", "since": 2023,
         "background": "Business graduate",
-        "intro": "Putting a business degree to work in the field",
+        "intro": "Putting a Business Degree to Work in the Field",
         "bio": [
-            "I earned a degree in business at the University of Colorado before starting at Executive Financial Partners in May 2023. I live in Fort Worth, Texas.",
-            "What brought me to Executive Financial Partners was the opportunity to build a career through hard work and consistent effort. My goal is to continue protecting families while sharing that opportunity with others.",
+            "I earned a degree in business at the University of Colorado before joining Executive in 2023. I live in Fort Worth, Texas.",
+            "What brought me to Executive was the opportunity to build a career through hard work and consistent effort. My goal is to continue protecting families while sharing that opportunity with others.",
             "Outside of work, you’ll likely find me on the golf course, in the gym or traveling.",
         ],
     },
@@ -93,7 +93,7 @@ LEADERS = {
 TEAM = {
     "austin": {
         "name": "Austin Nice", "role": "Founder", "photo": "austin-nice",
-        "intro": "From the field to founding Executive Financial Partners",
+        "intro": "From the Field to Founding Executive Financial Partners",
         "bio": [
             "Austin lives in Austin, TX, and began his career with Family Heritage in July 2019. A graduate of Augustana College with a Bachelor of Science in Finance and Marketing, Austin was also a four-year collegiate athlete (football)—an experience that helped shape the discipline, competitiveness, and work ethic he brings to his career today.",
             "Austin chose this career for the opportunity to achieve financial independence, build long-term residual income, and create a future driven by performance. He values the flexibility he has earned, being rewarded for the value he creates, and representing products that make a meaningful difference for individuals, families, and businesses.",
@@ -105,39 +105,60 @@ TEAM = {
     **{key: person for key, person in LEADERS.items() if person.get("bio") and person.get("intro")},
     "haley": {
         "name": "Haley B.", "role": "Operations Manager",
-        "intro": "From travel nursing to agency operations",
+        "intro": "From Travel Nursing to Agency Operations",
         "bio": [
             "I’m originally from Central Illinois, where I received my Bachelor of Science in Nursing from Illinois State University. I worked as a registered nurse in Colorado and then as a travel nurse in Washington, Arizona and Texas.",
-            "I started working with Executive Financial Partners in August 2022. My favorite part about the Executive team is the lifelong friendships I’ve made. I love working alongside such a disciplined group of people and helping them achieve their goals every day.",
+            "I started working with Executive in 2022. My favorite part about the Executive team is the lifelong friendships I’ve made. I love working alongside such a disciplined group of people and helping them achieve their goals every day.",
         ],
     },
     "ashley": {
         "name": "Ashley P.", "role": "HR Manager",
-        "intro": "An unexpected path through real estate and education",
+        "intro": "An Unexpected Path Through Real Estate and Education",
         "bio": [
-            "I live in a small town just outside Austin, Texas, with my husband and three kids. I earned a bachelor’s degree in business administration, majoring in marketing and management. I spent six years in real estate and also worked in education before joining EFP.",
-            "My favorite things about Executive Financial Partners are what the company stands for and the people I’m surrounded by. When I’m not working, you can find me by a ball field cheering on my kids or doing yoga with my friends.",
+            "I live in a small town just outside Austin, Texas, with my husband and three kids. I earned a bachelor’s degree in business administration, majoring in marketing and management. I spent six years in real estate and also worked in education before joining Executive.",
+            "My favorite things about Executive are what the company stands for and the people I’m surrounded by. When I’m not working, you can find me by a ball field cheering on my kids or doing yoga with my friends.",
         ],
     },
     "chase": {
         "name": "Chase W.", "role": "Executive Recruiter", "photo": "chase-white-31adb796",
-        "intro": "Finding a place in recruiting after studying biology",
+        "intro": "Finding a Place in Recruiting After Studying Biology",
         "bio": [
-            "I graduated from Texas State University in 2022 with a bachelor’s degree in biology. As an undergraduate, I planned to pursue medicine. I began working with Executive Financial Partners in October 2022.",
-            "I chose EFP for the culture, work-life balance and opportunities to grow. My favorite part about this team is that it truly feels like family and everyone wants what’s best for you.",
+            "I graduated from Texas State University in 2022 with a bachelor’s degree in biology. As an undergraduate, I planned to pursue medicine. I began working with Executive in 2022.",
+            "I chose Executive for the culture, work-life balance and opportunities to grow. My favorite part about this team is that it truly feels like family and everyone wants what’s best for you.",
         ],
     },
 }
 
 # Optional local media, relative to static/assets. Supply both files together.
-CAREER_FILM = None
+# Films use {title, video, captions, poster}. Respect the supplied clip order.
+CAREER_FILM = {
+    "title": "Return of Premium with Austin", "video": "field-visit.mp4",
+    "poster": "field-visit", "captions": "field-visit.vtt",
+}
+TEAM_FILM = None
+FOUNDER_FILM = None
+CAREER_OVERVIEW = []
+# Preview copy only. The supplied chapter sequence supersedes these stills.
+COV_PREVIEWS = [
+    ("Who we are", "team-event", "At Executive Financial Partners, we help families and business owners understand how supplemental insurance works alongside a health plan."),
+    ("Company history", "awards", "Austin Nice started in sales. In 2019, he founded Executive Financial Partners in Austin, Texas, to give other agents a chance to build a career serving families."),
+    ("The perfect fit", "austin-lake", "Cienna coached athletes before she joined Executive. Detlynd came to the team with a business degree. Both now lead agents who work directly with families."),
+    ("What we offer", "austin-hero", "Our agents explain accident, cancer, heart attack and stroke coverage, as well as intensive care and hospital benefits. They help families compare plans and decide what fits."),
+]
+PREMIUM_FILMS = []
+TEAM_PHOTOS = [("team-event", "Executive Financial Partners at a Globe Life event")]
+TEAM_VOICES = {
+    "haley": "My favorite part about the Executive team is the lifelong friendships I’ve made.",
+    "cienna": "I’ve found a team worth fighting for while pursuing work that helps others.",
+    "detlynd": "My goal is to continue protecting families while sharing that opportunity with others.",
+}
 OFFICE = ["haley", "ashley", "chase"]
 SPOTLIGHTS = {
     "austin": "I truly love serving our clients with a product that actually helps people.",
-    "detlynd": "Prior to working here, I obtained a degree in business at the University of Colorado.",
+    "detlynd": "What brought me to Executive Financial Partners was the opportunity to build a career through hard work and consistent effort.",
     "cienna": "Day in and day out I approach each business with a fire in my belly and love in my heart to be there for them on their worst day.",
 }
-AGENTS = [key for key in ("austin", *LEADERS) if key in TEAM and SPOTLIGHTS.get(key)]
+AGENTS = [key for key in LEADERS if key in TEAM and SPOTLIGHTS.get(key)]
 TESTIMONIALS = [
     ("Karen D.", "Colorado", "Purchasing this cancer insurance policy was the smartest move I've ever made. My disability policy ran out long ago, yet my illness and treatments continue. These benefits have truly meant the difference between bankruptcy and survival."),
     ("Michelle H.", "Michigan", "My husband thought this insurance was unnecessary since I was active duty military and our Tricare covered everything. […] we had to make an ICU claim when our twins were born over 3 months premature and were in the NICU for 85 days."),
@@ -196,7 +217,7 @@ FIELD_WORK = [
 ]
 CAREER_QUESTIONS = [
     ("What kind of sales role is this?", "Our outside sales agents meet with people to discuss supplemental insurance and help them compare plans. They explain what a policy covers and how the benefits could help a family."),
-    ("Have agents joined from other fields?", "Yes. Cienna Arrieta spent two years as a head strength coach before joining Executive Financial Partners. She’s now a market director."),
+    ("Have agents joined from other fields?", "Yes. Cienna Arrieta spent two years as a head strength coach before joining Executive. She’s now a market director."),
     ("How do I find out about licensing, training and pay?", "Tell our recruiting team where you’d like to work. Ask which license you’d need, what training is available and how you’d be paid for the role you’re considering."),
     ("How can I talk to someone on the team?", "Email info@efpartnersllc.com or call 512-937-5135 and ask for recruiting. Include your city and state so the team knows where you’d like to work."),
 ]
@@ -205,4 +226,24 @@ PREMIUM_QUESTIONS = [
     ("How do claims affect the amount?", "A policy may subtract benefits already paid from eligible premiums. Ask for examples with and without a claim so you can see how the calculation works."),
     ("What if I cancel or change coverage?", "Check the policy term and any conditions for keeping the benefit. Ask what would happen if you changed coverage or ended the policy early."),
     ("Is this available on every plan?", "Availability and conditions vary by policy and location. An agent can show you whether the feature is included in the plan you’re considering."),
+]
+
+# Slideshow order and vertical focus. The last photo also flanks the opening slide.
+CAREER_PHOTOS = [
+    ("0010", "The Executive team dressed for an evening out", 54),
+    ("2383", "Colleagues together on a boat in the sunshine", 50),
+    ("5960", "The Executive team on stage at the Annual Awards Ceremony", 50),
+    ("6323", "The team outside the stadium entrance", 54),
+    ("0879", "Teammates on the water with the city skyline behind them", 54),
+    ("8886", "President’s Club award presentation in Las Vegas", 56),
+    ("9253", "Colleagues in front of a blue star backdrop", 33),
+    ("group", "Team members under a red, white and blue balloon arch", 48),
+    ("8417", "Two team members at a Texas Rangers game", 36),
+    ("5962", "Chairman’s Club presentation at the 2023 Annual Awards Ceremony", 56),
+    ("7626", "Two colleagues dressed for an evening event", 17),
+    ("6905", "The team inside the stadium concourse", 50),
+    ("2395", "Two colleagues on a boat at sunset", 27),
+    ("5569", "The audience watching the awards presentation", 56),
+    ("1054", "Austin Nice recognized on stage", 45),
+    ("0315", "Team members in red at a baseball game", 52),
 ]

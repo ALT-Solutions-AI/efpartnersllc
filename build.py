@@ -5,7 +5,7 @@ from pathlib import Path
 from shutil import copytree, ignore_patterns
 import json
 
-from content import CAREER_FILM, LEADERS
+from content import CAREER_PHOTOS, COV_PREVIEWS, CAREER_FILM, LEADERS, TEAM_FILM, FOUNDER_FILM, CAREER_OVERVIEW, PREMIUM_FILMS, TEAM_PHOTOS, TEAM_VOICES
 from content import PLAN_PAGES, PREMIUM_QUESTIONS, CAREER_QUESTIONS, FIELD_WORK
 from content import ADDRESS, AGENTS, COMPANY, EMAIL, OFFICE, PHONE, PLANS, QUESTIONS, SPOTLIGHTS, TEAM, TESTIMONIALS, VALUES
 
@@ -43,8 +43,19 @@ SYMBOLS = {
 }
 
 
-def icon(key):
-    return f'<svg class="plan-icon" viewBox="0 0 48 48" aria-hidden="true">{SYMBOLS[key]}</svg>'
+# Offset fills for the homepage and Compare Plans. The original outlines render above them.
+PLAN_FILLS = {
+    "accident": "M9 13H39Q44 13 44 18V37Q44 42 39 42H9Q4 42 4 37V18Q4 13 9 13Z",
+    "cancer": "M15 10c3-7 15-7 18 0l2 7c1 4-2 8-6 12l10 10-6 6-9-8-9 8-6-6 10-10c-4-5-7-9-6-13Z M18 13Q24 9 30 13Q28 18 24 23Q20 18 18 13Z",
+    "heart": "M7 26C-3 9 15 1 24 13 34 0 51 10 41 26c-4 6-10 11-17 16-5-3-10-7-14-12Z",
+    "hospital": "M5 42V18H13V6H35V18H43V42Z",
+}
+
+
+def icon(key, *, warm_tan=False):
+    fill = (f'<path fill="#e2d3b6" stroke="none" fill-rule="evenodd" transform="translate(-3.5 3)" d="{PLAN_FILLS[key]}"/>'
+            if warm_tan else "")
+    return f'<svg class="plan-icon" viewBox="0 0 48 48" aria-hidden="true">{fill}{SYMBOLS[key]}</svg>'
 
 
 def photo(key, alt, *, eager=False, css=""):
@@ -59,11 +70,33 @@ def link(slug, label, css="button"):
     return f'<a class="{css}" href="@/{slug}">{label}</a>'
 
 
+def social_links():
+    return """
+            <div class="socials">
+              <a href="https://www.facebook.com/executivefinancialpartnersllc" aria-label="Facebook">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                  <path d="M14 22v-9h3l.5-3.5H14V7.4c0-1 .4-1.9 2-1.9h1.8V2.3c-.7-.12-1.9-.3-3-.3-3 0-5 1.9-5 5.2v2.3H6.5V13h3.3v9Z"/>
+                </svg>
+              </a>
+              <a href="https://www.instagram.com/executivefinancialpartners/" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.6" r=".6" fill="currentColor"/>
+                </svg>
+              </a>
+              <a href="https://www.linkedin.com/company/executivefinancial/" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                  <circle cx="4.6" cy="4.6" r="2.2"/>
+                  <path d="M2.6 8.4h4v13h-4zM9.4 8.4h3.8v1.8a4.5 4.5 0 0 1 4-2.1c4.1 0 4.8 2.6 4.8 6v7.3h-4v-6.5c0-1.6 0-3.5-2.2-3.5s-2.5 1.7-2.5 3.4v6.6H9.4z"/>
+                </svg>
+              </a>
+            </div>"""
+
+
 def header(slug):
-    current = "our-team" if slug in TEAM else slug
+    current = "our-team" if slug in TEAM else "careers" if slug == "career-overview" else slug
     if slug in PRODUCTS or slug == "return-of-premium":
         current = "what-we-do"
-    contact_href = "@/contact/" if slug else "#contact"
+    contact_href = "@/contact/"
     # Trace the border at the original wordmark's coordinates in the masthead only.
     brand = f"""
         <a href="@/" class="brand brand-intro">
@@ -87,37 +120,29 @@ def header(slug):
           {''.join(links)}
           <a class="mobile-only" href="@/#testimonials">Testimonials</a>
           <a class="mobile-only" href="@/our-story/"{' aria-current="page"' if slug == 'our-story' else ''}>Our Story</a>
+          <div class="mobile-only">{social_links()}</div>
           <a class="mobile-only" href="{contact_href}"{' aria-current="page"' if slug == 'contact' else ''}>Get in Touch</a>
           <a href="https://www.efpartnersllc.com/agents">Agent Resources</a>
         </nav>
-        <a class="button contact-link" href="{contact_href}">Get in Touch</a>
+        <div class="header-actions">
+          {social_links()}
+          <a class="button contact-link" href="{contact_href}">Get in Touch</a>
+        </div>
         <button class="menu-toggle" aria-controls="navigation" aria-expanded="false"><span>Menu</span><i></i></button>
       </div>
     </header>"""
 
 
 def footer(slug):
-    details = '<p>Austin, Texas</p>' if slug in ("", "contact") else CONTACT
+    details = '<p>Austin, Texas</p>' if slug == "contact" else CONTACT
     products = "".join(link(PLAN_PAGES[k]["slug"] + "/", v["label"], "") for k, v in PLANS.items())
-    contact_target = "contact/" if slug else "#contact"
     return f"""
     <footer>
       <div class="wrap">
         <div class="foot-grid">
           <div class="foot-brand">
             <a href="@/" class="brand">{LOGO}</a>{details}
-            <div class="socials">
-              <a href="https://www.instagram.com/executivefinancialpartners/" aria-label="Instagram">
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-                  <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.6" r=".6" fill="currentColor"/>
-                </svg>
-              </a>
-              <a href="https://www.facebook.com/executivefinancialpartnersllc" aria-label="Facebook">
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-                  <path d="M14 22v-9h3l.5-3.5H14V7.4c0-1 .4-1.9 2-1.9h1.8V2.3c-.7-.12-1.9-.3-3-.3-3 0-5 1.9-5 5.2v2.3H6.5V13h3.3v9Z"/>
-                </svg>
-              </a>
-            </div>
+            {social_links()}
           </div>
           <nav aria-label="Company">
             <h2>Company</h2>
@@ -130,13 +155,12 @@ def footer(slug):
             <h2>Resources</h2>
             {link('what-we-do/#plans', 'Compare Plans', '')}{link('what-we-do/#questions', 'Coverage Questions', '')}
             {link('#testimonials', 'Testimonials', '')}
-            {link(contact_target, 'Get in Touch', '')}
+            {link("contact/", 'Get in Touch', '')}
             <a href="https://www.efpartnersllc.com/agents">Agent Resources</a>
           </nav>
         </div>
         <div class="foot-base">
           <small>© 2026 {COMPANY} LLC</small>
-          <a href="#top">Back to top</a>
         </div>
       </div>
     </footer>"""
@@ -172,7 +196,7 @@ def page(slug, title, description, content, share_image, kind="WebPage"):
         webpage["about"] = [service(key) for key in PLANS]
     if slug in PRODUCTS:
         webpage["mainEntity"] = service(PRODUCTS[slug])
-    faq = {"": QUESTIONS, "what-we-do": QUESTIONS, "return-of-premium": PREMIUM_QUESTIONS,
+    faq = {"what-we-do": QUESTIONS, "return-of-premium": PREMIUM_QUESTIONS,
            "careers": CAREER_QUESTIONS}.get(slug)
     if slug in PRODUCTS:
         faq = PLAN_PAGES[PRODUCTS[slug]]["questions"]
@@ -196,11 +220,11 @@ def page(slug, title, description, content, share_image, kind="WebPage"):
   <meta property="og:image" content="@/assets/{share_image}.webp">
   <meta property="og:site_name" content="{COMPANY}">
   <link rel="icon" href="@/assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="@/assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="@/assets/archivo-wide.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="@/assets/dm.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="@/style.css">
   <noscript><style>
-    .menu-toggle, .playback, .agent-controls {{ display:none }}
+    .menu-toggle, .playback, .agent-controls, .step-buttons {{ display:none }}
     .quotes figure + figure, .agent-panel + .agent-panel {{ margin-top:3rem }}
     @media (max-width:960px) {{
       :root {{ --mast-height:0px }}
@@ -224,21 +248,23 @@ def page(slug, title, description, content, share_image, kind="WebPage"):
 
 
 def plan_links():
-    items = []
-    for key, plan in PLANS.items():
-        items.append(f"""
+    # Draw the square independently so all four existing plan icons stay intact.
+    frame = """
+      <svg class="plan-outline" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+        <path d="M1 79V1H79" pathLength="1"/>
+        <path d="M79 1V79H1" pathLength="1"/>
+      </svg>"""
+    links = "".join(f"""
         <a href="@/{PLAN_PAGES[key]['slug']}/">
-          <span class="plan-image">{photo(key, '')}</span>
-          <span class="plan-title">{plan['label']}</span>
-          <span class="plan-caption">{plan['example']}</span>
-          <span class="plan-view">View plan</span>
-        </a>""")
+          <span class="plan-frame">{frame}{icon(key, warm_tan=True)}</span>
+          <span class="plan-title">{plan["label"]}</span>
+          <span class="plan-example">{plan["example"]}</span>
+          <span class="text-link">View plan</span>
+        </a>""" for key, plan in PLANS.items())
     return f"""
     <section class="wrap benefits" id="coverage">
       <div class="chapter"><h2>Supplemental insurance</h2>{link('what-we-do/#plans','Compare Plans','text-link')}</div>
-      <nav class="plan-row" aria-label="Supplemental insurance plans">{''.join(items)}</nav>
-      <div class="return-link"><p>What happens to your premiums if you never file a claim?</p>
-        {link('return-of-premium/', 'How Return of Premium Works', 'text-link')}</div>
+      <nav class="plan-row" aria-label="Explore coverage">{links}</nav>
     </section>"""
 
 
@@ -261,38 +287,102 @@ def person_photo(slug, person):
     return person.get("photo") or person.get("placeholder") or slug
 
 
-def featured_agents(*, founder_portrait=False):
-    panels, tabs = [], []
+def steps(subject, count):
+    if count < 2:
+        return ""
+    return '<div class="step-buttons">' + "".join(
+        f'<button type="button" data-step="{step}" aria-label="{label} {subject}">'
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">'
+        '<path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>'
+        for label,step in (("Previous",-1),("Next",1))
+    ) + '</div>'
+
+
+def featured_agents():
+    panels = []
     for slug in AGENTS:
-        quote = SPOTLIGHTS[slug]
         person = TEAM[slug]
-        image = "austin" if slug == "austin" and not founder_portrait else person_photo(slug, person)
-        name = person["name"].split()[0]
-        # Keep the two Hunters distinct even when only one story is available.
-        shared = any(key != slug and item["name"].startswith(name + " ") for key, item in LEADERS.items())
-        compact = person["name"] if shared else name
-        tabs.append(f"""
-            <button type="button" data-show="story-{slug}" aria-controls="story-{slug}" aria-label="{person['name']}">
-              <span>{person['name']}</span><span class="compact">{compact}</span>
-            </button>""")
+        first = person['name'].split()[0]
         panels.append(f"""
-        <article class="agent-panel" id="story-{slug}" data-panel="story-{slug}">
-          <div class="agent-image">{photo(image, '' if person.get('placeholder') else person['name'])}</div>
+        <article class="agent-panel" data-panel="{slug}">
+          <div class="agent-image">{photo(person_photo(slug, person), person['name'])}</div>
           <div class="agent-copy">
             <h3>{person['intro']}</h3>
-            <blockquote>“{quote}”</blockquote>
-            <p>{person['name']} · {person['role']}</p>
-            {link(slug + '/', 'Read ' + compact + '’s Story', 'text-link')}
+            <blockquote>“{SPOTLIGHTS[slug]}”</blockquote>
+            <p><span class="agent-name">{person['name']}</span> · <span class="agent-role">{person['role']}</span></p>
+            {link(slug + '/', 'Read ' + first + '’s Story', 'text-link')}
           </div>
         </article>""")
+    if not panels:
+        return ""
     return f"""
-    <section id="meet-agents" class="featured" aria-label="Agent stories" aria-roledescription="carousel" data-switcher data-cycle>
+    <section id="meet-agents" class="featured career-why" aria-labelledby="career-why" aria-roledescription="carousel" data-switcher data-cycle="8000">
       <div class="wrap">
         <div class="chapter">
-          <h2>Meet our agents</h2>
-          <div class="agent-controls">{''.join(tabs)}</div>
+          <h2 id="career-why">Why Executive?</h2>
+          <div class="agent-controls">{steps("agent story",len(panels))}</div>
         </div>
-        <div class="agent-stage" aria-live="off" aria-atomic="true">{''.join(panels)}</div>
+        <div class="agent-stage" data-stage aria-live="off" aria-atomic="true">{''.join(panels)}</div>
+      </div>
+    </section>"""
+
+
+def team_quotes():
+    notes = []
+    for i, (key, quote) in enumerate(TEAM_VOICES.items()):
+        person = TEAM[key]
+        image, title = TEAM_PHOTOS[i % len(TEAM_PHOTOS)]
+        notes.append(f"""
+        <figure data-panel="{key}">
+          <div class="scene">{photo(image,title)}</div>
+          <figcaption>{photo(person_photo(key,person),"")}
+            <div><p>“{quote}”</p><p class="attribution">{link(key+'/',person['name'],'inline agent-name')} · <span class="agent-role">{person['role']}</span></p></div>
+          </figcaption>
+        </figure>""")
+    return f"""
+      <div class="career-team" role="region" aria-label="From the team" aria-roledescription="carousel" data-switcher data-cycle="7000">
+        <div class="voice-stage" data-stage aria-atomic="true">{''.join(notes)}</div>
+        {steps('team quote',len(notes))}
+      </div>"""
+
+
+def team_preview():
+    members = {**LEADERS, **{key: TEAM[key] for key in OFFICE}}
+    items = []
+    for key, person in members.items():
+        if person.get("placeholder"):
+            continue
+        path = key + "/" if key in TEAM else "our-team/#" + key
+        items.append(f"""
+          <a class="preview-person" href="@/{path}" data-panel="{key}">
+            <div>{photo(person_photo(key, person),'')}</div>
+            <h3>{person['name']}</h3><p>{person['role']}</p>
+          </a>""")
+    return f"""
+    <section class="wrap featured team-preview" id="meet-agents" aria-labelledby="preview-title" aria-roledescription="carousel" data-switcher data-cycle="12000">
+      <div class="chapter">
+        <h2 id="preview-title">Meet our team</h2>
+        <div class="team-navigation">
+          {link("our-team/", "View Full Team", "text-link")}
+          {steps('team member',len(items))}
+        </div>
+      </div>
+      <div class="agent-stage preview-strip" data-stage aria-atomic="true">{''.join(items)}</div>
+    </section>"""
+
+
+def founder_intro():
+    return f"""
+    <section class="wrap split section home-founder">
+      <div class="founder-images">
+        {photo("austin-nice", "Austin Nice, founder of Executive Financial Partners")}
+        {photo("austin", "Austin wakesurfing on Lake Travis")}
+      </div>
+      <div class="copy">
+        <h2>Meet our founder</h2>
+        <p>Austin Nice started out in sales. In 2019, he founded Executive Financial Partners in Austin, Texas. Today, one of his favorite parts of the job is watching agents become leaders.</p>
+        <blockquote>“I truly love serving our clients with a product that actually helps people.”</blockquote>
+        {link("austin/", "Read Austin’s Story", "text-link")}
       </div>
     </section>"""
 
@@ -337,30 +427,19 @@ def home():
       <video id="austin-film" muted loop playsinline preload="none" aria-hidden="true"
              data-wide="@/assets/austin-hero.mp4" data-small="@/assets/austin-small.mp4"></video>
       <div class="wrap hero-inner">
-        <h1 id="home-heading">Protection for the<br><em>life you’ve built.</em></h1>
+        <h1 id="home-heading">Protection<br>for the life<br>you’ve built.</h1>
+        {link('return-of-premium/', '<span>with return of premium</span>', 'hero-premium')}
         <div class="hero-links">
-          {link('return-of-premium/', '<span>Explore Return of Premium</span>', 'hero-premium')}
-          <div class="actions">
-            {link('what-we-do/', 'Explore Coverage', 'button white')}
-            {link('careers/', 'Explore Careers', 'button outline')}
-          </div>
+          <a href="#coverage" class="text-link">Our coverage</a>
+          {link('careers/', 'Explore Careers', 'button white')}
         </div>
       </div>
-      <button class="film-toggle paused" type="button" aria-controls="austin-film" aria-label="Play background video" hidden>
-        <svg class="film-progress" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="1"/></svg>
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <path class="pause" d="M5 4h3v12H5zM12 4h3v12h-3z"/>
-          <path class="play" d="M6 3l11 7-11 7z"/>
-        </svg>
-      </button>
     </section>
-    <p class="wrap hero-summary">Supplemental insurance for families and career opportunities for the people who help protect them.</p>
-    <section class="wrap intro split" id="about">
-      <h2>Executive<br>Financial Partners</h2>
-      <div class="copy">
-        <p>Since 2019, our independent agency in Austin, Texas, has helped families plan for the bills that keep coming when an injury or illness means time away from work.</p>
-        <p>Our agents explain how supplemental insurance works alongside your health plan. If you’d like to help families make those decisions, we’d love to meet you.</p>
-        <div class="actions">{link('our-story/', 'Our Story', 'text-link')}{link('our-team/', 'Meet the Team', 'text-link')}</div>
+    <section class="intro" id="about" aria-labelledby="agency-heading">
+      <div class="wrap agency-band">
+        <h2 id="agency-heading">{COMPANY}</h2>
+        <p>Our independent agency in Austin, Texas, offers supplemental insurance to families and business owners. Since 2019, we’ve helped agents build careers serving those families.</p>
+        {link('our-story/', 'More about us', 'button outline')}
       </div>
     </section>
     {plan_links()}
@@ -368,30 +447,28 @@ def home():
       <div class="wrap split">
         <div class="copy">
           <h2 id="career-heading">Build a career.<br><em>Leave a legacy.</em></h2>
-          <p>Cienna Arrieta coached athletes before she joined EFP. Detlynd Snow came to the team with a business degree. Today, both help families plan for the cost of an unexpected illness or injury.</p>
-          <div class="actions">{link('careers/', 'Explore Careers')}{link('careers/#join', 'Join Our Team', 'text-link')}</div>
+          <p>Cienna Arrieta coached athletes before joining Executive. Detlynd Snow came to us with a business degree. Today, they help families figure out how they’d cover the mortgage or pay for childcare if an injury kept a parent home for six weeks.</p>
+          <div class="actions">{link('careers/', 'Explore Careers')}{link('agentspotlight/', 'Read Agent Stories', 'text-link')}</div>
         </div>
-        <figure class="career-team">
-          <div class="scene">{photo("team-event", "Executive Financial Partners team members at a Globe Life event")}</div>
-          <figcaption>
-            {photo("haley", "")}
-            <p><strong>{link('haley/', 'Haley B.', 'inline')}, Operations Manager</strong><br>“My favorite part about the Executive team is the lifelong friendships I’ve made.”</p>
-          </figcaption>
-        </figure>
+        {team_quotes()}
       </div>
     </section>
     {purpose()}
-    {featured_agents(founder_portrait=True)}
-    {office_staff()}
+    {founder_intro()}
+    {team_preview()}
     {quote_section()}
-    <section class="wrap split section answers home-answers" aria-labelledby="coverage-questions">
-      <div class="copy">
-        <h2 id="coverage-questions">Questions about <em>coverage</em></h2>
-        {link('#contact', 'Talk With an Agent', 'text-link')}
+    <section class="career-close" id="contact" aria-labelledby="closing-title">
+      {photo("team/6323", "The Executive team together outside the stadium", css="stadium-photo")}
+      <div class="closing-copy">
+        <h2 id="closing-title">Learn more about<br>a career with us.</h2>
+        <p>Meet the team, see a day in the field, and tell us where you would like to work.</p>
+        <div class="actions">{link("careers/", "Explore Careers", "button white")}{link("agentspotlight/", "Read agent stories", "text-link")}</div>
       </div>
-      {questions(QUESTIONS)}
-    </section>
-    {contact(on_home=True)}"""
+    </section>"""
+
+
+def founder_portrait():
+    return f'<div class="portrait">{photo("austin-nice", "Austin Nice, founder of Executive Financial Partners", eager=True)}</div>'
 
 
 def company_story():
@@ -401,10 +478,10 @@ def company_story():
         <h1>Our <em>story</em></h1>
         <p>Austin Nice got his start as a sales agent. In 2019, he founded Executive Financial Partners in Austin, Texas, to give others the chance to build a career helping families.</p>
         <p>One of the most rewarding parts of Austin’s job is watching agents grow into leaders. Before joining the team, {link('cienna/', 'Cienna Arrieta', 'inline')} spent two years coaching athletes at D1 Sports Performance. Today she’s a market director.</p>
-        <p>{link('detlynd/', 'Detlynd Snow', 'inline')} joined in May 2023 after earning a business degree at the University of Colorado. As a field director, he wants to give others the same chance to build a career helping families.</p>
+        <p>{link('detlynd/', 'Detlynd Snow', 'inline')} joined in 2023 after earning a business degree at the University of Colorado. As a field director, he wants to give others the same chance to build a career helping families.</p>
         {link('austin/', 'Meet Austin Nice', 'text-link')}
       </div>
-      <div class="portrait">{photo("austin-nice", "Austin Nice, founder of Executive Financial Partners", eager=True)}</div>
+      {story_video(FOUNDER_FILM, "austin-nice", "The story of Executive") or founder_portrait()}
     </section>
     {purpose()}"""
 
@@ -414,6 +491,8 @@ def story_video(media, poster, title):
     if not media or not all(media.get(k) for k in ("video", "captions")):
         return ""
     assets = Path(__file__).parent / "static" / "assets"
+    if media.get('poster') and (assets / (media['poster'] + '.webp')).is_file():
+        poster = media['poster']
     movie, captions = media["video"], media["captions"]
     if not all((assets / name).is_file() for name in (movie, captions)):
         return ""
@@ -424,39 +503,138 @@ def story_video(media, poster, title):
         </video>"""
 
 
-def careers():
-    film = story_video(CAREER_FILM, "team-event", "Careers at Executive Financial Partners")
+def film_still(key, poster, label, title, summary, eager=True):
+    """Preview the material while the film is pending. Never substitute an unrelated video."""
     return f"""
-    <section class="wrap split section career-lead">
-      <div class="copy">
-        <h1>Build a career.<br><em>Leave a legacy.</em></h1>
-        <p>Every conversation is an opportunity to make a difference. As an outside sales agent at EFP, you’ll help families work through a practical question. If one paycheck stopped, how would they cover the bills?</p>
-        <div class="actions">{link('careers/#join', 'Join Our Team')}{link('agentspotlight/', 'Read Agent Stories', 'text-link')}</div>
-      </div>
-      <div class="scene event">{photo("team-event", "Our team gathered at a Globe Life event", eager=True)}</div>
-    </section>
-    <section class="pale">
-      <div class="wrap section split career-why">
-        <div class="scene awards">{photo("awards", "EF team members at a Family Heritage event in Las Vegas")}</div>
+      <div class="film-still">
+        {photo(poster, "", eager=eager)}
+        <button type="button" class="preview-open" aria-haspopup="dialog" aria-controls="{key}"
+                aria-label="Open written preview of {escape(title)}" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg>
+        </button>
+        <span class="still-label">{label} · Still preview</span>
+        <dialog id="{key}" aria-labelledby="{key}-title">
+          <form method="dialog"><button aria-label="Close preview" autofocus>×</button></form>
+          <p class="film-note">Written preview · Film pending</p>
+          <h2 id="{key}-title">{escape(title)}</h2>{summary}
+        </dialog>
+      </div>"""
+
+
+def chapter_preview(index, title, poster, text):
+    """The interim chapters open short written previews until the clips are ready."""
+    key = f"part-{index}"
+    return f"""
+      <button type="button" class="chapter-cover preview-open" aria-haspopup="dialog"
+              aria-controls="{key}" commandfor="{key}" command="show-modal"
+              aria-label="Read preview of {escape(title)}">
+        {photo(poster, "", eager=index == 1)}
+        <span class="chapter-caption">
+          <strong>{escape(title)}</strong>
+          <span class="chapter-read">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>
+            </svg>
+            Read preview
+          </span>
+        </span>
+      </button>
+      <dialog id="{key}" aria-labelledby="{key}-title">
+        <form method="dialog"><button aria-label="Close preview" autofocus>×</button></form>
+        <h2 id="{key}-title">{escape(title)}</h2>
+        <p>{escape(text)}</p>
+      </dialog>"""
+
+
+def company_overview():
+    # One ordered set of supplied clips replaces the temporary chapters.
+    clips = [(clip["title"], story_video(clip, "team-event", clip["title"])) for clip in CAREER_OVERVIEW]
+    pending = not clips or not all(player for _, player in clips)
+    if pending:
+        clips = [(title, chapter_preview(i, title, poster, text))
+                 for i, (title, poster, text) in enumerate(COV_PREVIEWS, 1)]
+    panels, tiles = [], []
+    for i, (title, player) in enumerate(clips, 1):
+        panels.append(f'<div id="chapter-{i}" data-panel="part-{i}">{player}</div>')
+        tiles.append(f'<button type="button" data-show="part-{i}" aria-controls="chapter-{i}" aria-pressed="{str(i == 1).lower()}"><span>{i:02d}</span>{escape(title)}</button>')
+    return f"""
+    <section class="wrap company-overview" id="company-overview" aria-labelledby="overview-title" data-switcher>
+      <h2 id="overview-title">Company overview</h2>
+      <div class="chapter-stage" data-stage>{''.join(panels)}</div>
+      <div class="chapter-tiles" role="group" aria-label="Company overview chapters">{''.join(tiles)}</div>
+    </section>"""
+
+
+def career_gallery():
+    panels = []
+    total = len(CAREER_PHOTOS)
+    for index, (key, alt, focus) in enumerate(CAREER_PHOTOS):
+        panels.append(f'<div data-panel="{key}" style="--focus:{focus}%" role="group" aria-roledescription="slide" '
+                      f'aria-label="{index + 1} of {total}">{photo("team/"+key, alt, eager=index == 0)}</div>')
+    return f"""
+    <section class="wrap gallery" aria-label="Life at Executive" data-switcher data-cycle="7000">
+      <div class="split career-lead">
         <div class="copy">
-          <h2>Why Executive <em>Financial Partners?</em></h2>
-          <p>Cienna Arrieta played four years of soccer at Texas A&amp;M, then worked as a head strength coach. When she moved into insurance, she found another team she wanted to be part of.</p>
-          <p>Now a market director, Cienna describes what kept her here. “I’ve found a team worth fighting for while pursuing work that helps others.”</p>
-          {link('cienna/', 'Read Cienna’s Story', 'text-link')}
+          <h1>Build a career.<br><em>Leave a legacy.</em></h1>
+          <p>Every conversation is an opportunity to make a difference. As an outside sales agent at EFP, you’ll help families work through a practical question. If one paycheck stopped, how would they cover the bills?</p>
+          <div class="actions">{link('careers/#join', 'Join Our Team')}{link('agentspotlight/', 'Read Agent Stories', 'text-link')}</div>
+        </div>
+        <div class="gallery-frame" role="group" aria-roledescription="carousel" aria-label="Team photos">
+          <div class="gallery-stage" data-stage aria-atomic="true">{''.join(panels)}</div>
+          <div class="gallery-tools">
+            {steps("team photo", total)}
+            <label class="gallery-progress">
+              <span data-current aria-hidden="true">01</span>
+              <input type="range" min="1" max="{total}" value="1" aria-label="Choose a team photo">
+              <span aria-hidden="true">{total:02}</span>
+            </label>
+            <button type="button" data-rotation aria-label="Pause slideshow" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path class="play" d="M6 3l14 9L6 21z"/>
+              </svg>
+            </button>
+            <button type="button" data-expand aria-label="View full photo" aria-haspopup="dialog" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
-    </section>
-    <section class="wrap section split answers field-day">
+      <dialog class="full-photo" aria-label="Full team photo">
+        <form method="dialog"><button aria-label="Close photo" autofocus>×</button></form>
+      </dialog>
+    </section>"""
+
+
+def field_dialog():
+    film = story_video(CAREER_FILM, "field-visit", "Austin delivering Return of Premium checks")
+    if not film:
+        return ""
+    return f"""
+      <dialog class="field-player" id="field-film" aria-label="Return of Premium with Austin">
+        <form method="dialog"><button aria-label="Close video" autofocus>×</button></form>
+        {film}
+        <p>Return of Premium varies by state.</p>
+      </dialog>"""
+
+
+def careers():
+    dialog = field_dialog()
+    watch = '<button class="button" type="button" data-film="field-film" aria-haspopup="dialog" hidden>Watch Austin in the field</button>' if dialog else ""
+    return f"""
+    {career_gallery()}
+    {company_overview()}
+    {featured_agents()}
+    <section class="wrap section split answers field-day" id="field-day">
       <div class="copy">
         <h2>A day in <em>the field</em></h2>
         <p>Imagine a parent who needs six weeks off work after an injury. The family has a mortgage and two children in day care.</p>
-        {link('what-we-do/', 'Explore Our Plans', 'text-link')}
-        {film}
+        <div class="actions">{watch}{link('what-we-do/', 'Explore Our Plans', 'text-link')}</div>
+        {dialog}
       </div>
       {questions(FIELD_WORK)}
     </section>
-    {featured_agents()}
-    {office_staff()}
     <section class="wrap split section founder career-history">
       <div class="copy">
         <h2>Company <em>history</em></h2>
@@ -469,14 +647,15 @@ def careers():
       <div class="copy"><h2>Career questions</h2>{link('careers/#join', 'Contact Recruiting', 'text-link')}</div>
       {questions(CAREER_QUESTIONS)}
     </section>
-    <section class="pale" id="join">
-      <div class="wrap section split form-layout">
-        <div class="copy">
-          <h2>Join our team</h2>
+    <section class="get-in-touch" id="join" aria-labelledby="join-title">
+      {photo("sunrise", "", css="contact-landscape")}
+      <div class="wrap contact-layout">
+        <div class="contact-info">
+          <h2 id="join-title">Join our team</h2>
           <p>What would you like to bring from your last job into your next one? Tell us where you’d like to work and what you want to learn about the role.</p>
           <p>You can reach our team at <a class="inline" href="mailto:{EMAIL}">{EMAIL}</a>.</p>
         </div>
-        {form(career=True)}
+        <div class="contact-form">{form(career=True)}</div>
       </div>
     </section>"""
 
@@ -494,54 +673,60 @@ def people_grid(keys):
     return f'<div class="people-grid">{"".join(items)}</div>'
 
 
-def office_staff(directory=False):
-    if directory:
-        return f"""
-        <section class="roster staff-directory" id="office-staff">
-          <h2>Office staff</h2>{people_grid(OFFICE)}
-        </section>"""
-    cards = []
-    for slug in OFFICE:
-        member = TEAM[slug]
-        cards.append(f"""
-        <a class="staff-bio" href="@/{slug}/" aria-label="Read bio for {member['name']}, {member['role']}">
-          <div class="staff-photo">{photo(member.get('photo', slug), '')}</div>
-          <div><h3>{member['name']}</h3><p>{member['role']}</p><span>Read bio</span></div>
-        </a>""")
+def office_staff():
     return f"""
-    <section class="wrap office" id="office-staff">
-      <div class="chapter"><h2>Office staff</h2>{link('our-team/', 'View Full Team', 'text-link')}</div>
-      <div class="staff-row">{''.join(cards)}</div>
+    <section class="roster staff-directory" id="office-staff">
+      <h2>Office staff</h2>{people_grid(OFFICE)}
     </section>"""
 
 
-def leader_grid(*, spotlight=False):
+def leader_photo(key, person):
+    if person.get("placeholder"):
+        initials = "".join(word[0] for word in person["name"].split())
+        return f'<span class="initials" aria-hidden="true">{initials}</span>'
+    return photo(person_photo(key, person), "")
+
+
+def leader_directory():
+    rows = []
+    for key, person in LEADERS.items():
+        since = f'<p class="leader-since">Since {person["since"]}</p>' if person.get("since") else ""
+        rows.append(f"""
+        <li id="{key}">
+          <div class="directory-photo">{leader_photo(key, person)}</div>
+          <h3>{person["name"]}</h3><p class="leader-role">{person["role"]}</p>{since}
+        </li>""")
+    return f'<ul class="directory">{"".join(rows)}</ul>'
+
+
+def leader_grid():
     cards = []
-    heading = "h2" if spotlight else "h3"
     for slug, person in LEADERS.items():
         name = person["name"]
         background = person.get("background")
         prior = f'<dl class="leader-background"><dt>Background</dt><dd>{escape(background)}</dd></dl>' if background else ""
-        initials = "".join(word[0] for word in name.split())
-        monogram = f'<span class="monogram" aria-hidden="true">{initials}</span>' if person.get("placeholder") else ""
-        tab = ""
+        tab = film = ""
         if slug in TEAM:
-            tab = f"""<a class="button story-tab" href="@/{slug}/" aria-label="My Story, {escape(name)}">
-              My Story
-              <small aria-hidden="true">Click Here</small>
-            </a>"""
+            player = story_video(person, person_photo(slug, person), name + "’s story")
+            if player:
+                film = f'<dialog id="watch-{slug}" aria-label="{escape(name)}’s story"><form method="dialog"><button aria-label="Close film" autofocus>×</button></form>{player}{link(slug+"/", "Read my story", "text-link")}</dialog>'
+            tab = f"""
+            <div class="story-link">
+              <a class="button story-tab" href="@/{slug}/" aria-label="My Story, {escape(name)}" {"data-film=watch-"+slug if film else ""}>
+                <span class="story-prompt" aria-hidden="true">Click Here!<svg viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16Q8 4 29 5M23 1l6 4-6 5"/></svg></span>
+                My Story
+              </a>
+            </div>"""
         cards.append(f"""
           <article class="leader-card" id="{slug}">
-            <div class="leader-media">
-              {photo(person_photo(slug, person), "", eager=spotlight and not cards)}
-              {monogram}
-            </div>
+            <div class="leader-media">{leader_photo(slug, person)}</div>
             {tab}
             <div class="leader-details">
-              <{heading}>{name}</{heading}>
+              <h2>{name}</h2>
               <p class="leader-role">{person["role"]}</p>
               {prior}
             </div>
+            {film}
           </article>""")
     return f'<div class="leader-grid">{"".join(cards)}</div>'
 
@@ -553,16 +738,16 @@ def team():
         <div class="copy">
           <h1>Our <em>team</em></h1>
           <blockquote>“One of the best aspects of the career is watching people break down their own belief barriers and grow and develop into the best versions of themselves.”</blockquote>
-          <p class="role">Austin Nice, Founder</p>
+          <p class="role"><span class="agent-name">Austin Nice</span>, <span class="agent-role">Founder</span></p>
           {link('austin/', 'Read Austin’s Story', 'text-link')}
         </div>
         <div class="portrait">{photo('austin-nice', 'Austin Nice', eager=True)}</div>
       </section>
       <section class="roster" id="team-leaders">
-        <h2>Team leaders</h2>
-        {leader_grid()}
+        <div class="chapter"><h2>Team leaders</h2>{link('agentspotlight/', 'Agent Spotlight', 'text-link')}</div>
+        {leader_directory()}
       </section>
-      {office_staff(directory=True)}
+      {office_staff()}
     </div>"""
 
 
@@ -591,13 +776,48 @@ def profile(slug, person):
 
 
 def spotlight():
+    summary = "".join(
+        f'<p>{link(key + "/", person["name"], "inline agent-name")}<br>{person["intro"]}</p>'
+        for key, person in LEADERS.items() if key in TEAM
+    )
+    film = story_video(TEAM_FILM, "awards", "Meet the Executive team") or film_still(
+        "team-film", "awards", "Team film", "Meet the Executive team", summary)
     return f"""
-    <section class="wrap stories">
-      <div class="page-intro"><h1>Agent <em>spotlight</em></h1>
-        <p>Meet our market and field directors. Read how Cienna Arrieta and Detlynd Snow found their way into insurance.</p>
+    <section class="stories">
+      <div class="wrap spotlight-intro">
+        <p class="spotlight-line">Real Stories. Real People. Real Impact.</p>
+        <h1>Agent Spotlight</h1>
+        <div class="team-film">{film}</div>
+        <p class="spotlight-copy">Before coming to Executive, our professionals came from all walks of life: the corporate world, teachers, trades, first responders, musicians, and everything in between. These are their stories of purpose, passion, and transformation.</p>
       </div>
-      {leader_grid(spotlight=True)}
+      <div class="stories-roster"><div class="wrap">{leader_grid()}</div></div>
     </section>"""
+
+
+def premium_feature():
+    dialog = field_dialog()
+    preview = ""
+    if dialog:
+        preview = f"""
+          <button type="button" class="premium-video" data-film="field-film"
+                  commandfor="field-film" command="show-modal" aria-haspopup="dialog"
+                  aria-label="Play Return of Premium with Austin, 1 minute 25 seconds">
+            {photo("return-of-premium", "", eager=True)}
+            <span class="premium-caption">
+              <span class="premium-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3 21 12 6 21Z"/></svg>
+              </span>
+              <strong>Return of Premium</strong>
+              <span class="premium-duration">1:25</span>
+            </span>
+          </button>"""
+    return f"""
+      <div class="premium-feature" role="region" aria-label="Return of Premium">
+        {preview}
+        {link("return-of-premium/", "How Return of Premium Works", "text-link")}
+        <p class="film-note">Return of Premium varies by state.</p>
+        {dialog}
+      </div>"""
 
 
 def coverage():
@@ -605,13 +825,12 @@ def coverage():
     for key, plan in PLANS.items():
         plans.append(f"""
         <details id="{key}" class="plan-detail">
-          <summary>{icon(key)}<span>{plan['label']}</span><small>{plan['example']}</small></summary>
+          <summary>{icon(key, warm_tan=True)}<span>{plan['label']}</span><small>{plan['example']}</small></summary>
           <div class="plan-content">
             <div><h3>{plan['question']}</h3><p>{plan['copy']}</p>
               <div class="actions">{link(PLAN_PAGES[key]['slug'] + '/', 'View Plan', 'text-link')}
                 {link('contact/?plan=' + key, 'Ask About This Plan', 'text-link')}</div>
             </div>
-            {photo(key, plan['alt'])}
           </div>
         </details>""")
     return f"""
@@ -622,7 +841,7 @@ def coverage():
         <p>You decide how to use the money, whether it’s for a high deductible, uncovered medical expenses or lost income.</p>
         <div class="actions">{link('what-we-do/#plans', 'Explore Plans')}{link("contact/?plan=coverage", "Talk With an Agent", "text-link")}</div>
       </div>
-      <div class="scene">{photo("hospital", "A mother holding her newborn in the hospital", eager=True)}</div>
+      {premium_feature()}
     </section>
     <section class="pale" id="plans">
       <div class="wrap section plans">
@@ -633,7 +852,7 @@ def coverage():
     </section>
     <section class="wrap split section answers" id="questions">
       <div class="copy"><h2>Coverage questions</h2>
-        <p>{link("return-of-premium/", "How Return of Premium Works", "inline")}</p>{link("contact/?plan=coverage", "Talk With an Agent", "text-link")}</div>
+        <p>{link("return-of-premium/", "How Return of Premium Works", "inline")}</p></div>
       {questions(QUESTIONS)}
     </section>"""
 
@@ -643,14 +862,14 @@ def product_page(key):
     related = "".join(link(item["slug"] + "/", PLANS[k]["label"], "text-link")
                       for k, item in PLAN_PAGES.items() if k != key)
     return f"""
-    <section class="wrap split section product">
+    <section class="wrap section product plan-lead">
+      {icon(key)}
       <div class="copy">
         <h1>{detail['title']}</h1>
         <p>{detail['lead']}</p>
         <div class="actions">{link('contact/?plan=' + key, 'Ask About This Plan')}
           {link('what-we-do/#plans', 'Compare Plans', 'text-link')}</div>
       </div>
-      <div class="scene">{photo(key, plan['alt'], eager=True)}</div>
     </section>
     <section class="pale">
       <div class="wrap section split answers">
@@ -665,7 +884,51 @@ def product_page(key):
       <div class="actions">{related}</div></nav>"""
 
 
+def film_series(clips, label, fallback_poster):
+    """Keep approved sequences complete. Selecting another film is always manual."""
+    panels = []
+    for index, clip in enumerate(clips):
+        title = clip.get("title") or label
+        player = story_video(clip, fallback_poster, title)
+        if not player:
+            return ""
+        panels.append(f'<figure data-panel="clip-{index}">{player}<figcaption>{escape(title)}</figcaption></figure>')
+    if not panels:
+        return ""
+    return f"""
+      <div class="film-series" role="region" aria-label="{label}" data-switcher>
+        <div data-stage>{''.join(panels)}</div>
+        {steps("video", len(panels))}
+      </div>"""
+
+
+def career_overview():
+    # Direct entry only. No unpublished interview content or scheduling links.
+    media = film_series(CAREER_OVERVIEW, "Career overview", "team-event") or f"""
+      <div class="scene event">{photo("team-event", "The Executive team at a Globe Life event", eager=True)}</div>"""
+    return f"""
+    <section class="wrap split section career-lead">
+      <div class="copy">
+        <h1>Career overview</h1>
+        <p>Our sales agents meet with families to learn which expenses matter most to them, explain how supplemental insurance works and help them compare plans.</p>
+        <div class="actions">{link('careers/#join', 'Join Our Team')}{link('careers/', 'Explore Careers', 'text-link')}</div>
+      </div>
+      {media}
+    </section>
+    <section class="pale">
+      <div class="wrap section split answers field-day">
+        <div class="copy"><h2>A day in the field</h2>
+          <p>Imagine a parent who needs six weeks off work after an injury. The family has a mortgage and two children in day care.</p>
+          {link('agentspotlight/', 'Read Agent Stories', 'text-link')}
+        </div>
+        {questions(FIELD_WORK)}
+      </div>
+    </section>"""
+
+
 def premium_page():
+    media = film_series(PREMIUM_FILMS, "Return of premium", "family-mobile") or f"""
+      <div class="scene">{photo('austin-small', 'Parents walking with their children', eager=True)}</div>"""
     return f"""
     <section class="wrap split section product">
       <div class="copy">
@@ -673,7 +936,7 @@ def premium_page():
         <p>Some policies let you receive eligible premiums back at the end of a specified term, less any claims paid. The amount and timing depend on the policy you choose.</p>
         {link('contact/?plan=premium', 'Ask About Return of Premium')}
       </div>
-      <div class="scene">{photo('family-mobile', 'Parents walking with their daughter', eager=True)}</div>
+      {media}
     </section>
     <section class="pale"><div class="wrap section split answers">
       <div class="copy"><h2>What to check in your policy</h2>{link('what-we-do/#plans', 'Compare Plans', 'text-link')}</div>
@@ -715,15 +978,13 @@ def form(career=False):
     </form>"""
 
 
-def contact(on_home=False):
-    heading = "h2" if on_home else "h1"
-    subheading = "h3" if on_home else "h2"
+def contact():
     return f"""
     <section class="get-in-touch" id="contact" aria-labelledby="contact-title">
-      {photo("sunrise", "", css="contact-landscape", eager=not on_home)}
+      {photo("sunrise", "", css="contact-landscape", eager=True)}
       <div class="wrap contact-layout">
         <div class="contact-info">
-          <{heading} id="contact-title">Get in <em>touch</em></{heading}>
+          <h1 id="contact-title">Get in touch</h1>
           <p>Considering coverage or a career with us? Talk with our team in Austin.</p>
           <address>
             <a href="tel:+15129375135">
@@ -741,7 +1002,7 @@ def contact(on_home=False):
           </address>
         </div>
         <div class="contact-form">
-          <{subheading}>How can we help?</{subheading}>
+          <h2>How can we help?</h2>
           {form()}
         </div>
       </div>
@@ -751,19 +1012,21 @@ def contact(on_home=False):
 if __name__ == "__main__":
     # Archived portraits stay in the source collection, outside the public build.
     copytree(Path(__file__).parent / "static", OUTPUT, dirs_exist_ok=True,
-             ignore=ignore_patterns("carlea.webp", "christian.webp", "craig.webp", "kirstin.webp"))
+             ignore=ignore_patterns("family.webp", "carlea.webp", "christian.webp", "craig.webp", "kirstin.webp",
+                                    *(key + ".webp" for key in PLANS if key != "hospital")))
     page("", "Supplemental Insurance & Careers in Austin, TX",
-         "Explore supplemental insurance for accidents, cancer, heart attack, stroke and hospital stays. Talk with our Austin, TX team about coverage or a career.", home(), "austin-hero")
+         "Explore a sales career with Executive Financial Partners in Austin, TX. Meet the team and compare supplemental insurance plans for your family.", home(), "austin-hero")
     page("our-story", "Our Story", "Learn how Austin Nice founded Executive Financial Partners in 2019 and how our team approaches growth, ownership and service.", company_story(), "austin-nice", "AboutPage")
     page("careers", "Insurance Sales Careers", "Learn what our supplemental insurance agents do, meet our founder and explore a sales career at Executive Financial Partners.", careers(), "team-event")
+    page("career-overview", "Career Overview", "Explore the work of a supplemental insurance sales agent at Executive Financial Partners and connect with recruiting.", career_overview(), "team-event")
     page("our-team", "Our Team", "Meet the field leaders and office staff who work with families and support our agents at Executive Financial Partners.", team(), "team-event", "CollectionPage")
-    page("what-we-do", "Supplemental Insurance Plans", "See how accident, cancer, heart attack, stroke, intensive care and hospital coverage work alongside your primary health insurance.", coverage(), "hospital")
-    page("agentspotlight", "Agent Spotlight", "Meet the market and field directors at Executive Financial Partners and read how Cienna Arrieta and Detlynd Snow got started in insurance sales.", spotlight(), "awards")
+    page("what-we-do", "Supplemental Insurance Plans", "See how accident, cancer, heart attack, stroke, intensive care and hospital coverage work alongside your primary health insurance.", coverage(), "austin-small")
+    page("agentspotlight", "Agent Spotlight", "Meet the market and field directors at Executive Financial Partners and read how Cienna Arrieta and Detlynd Snow got started in insurance sales.", spotlight(), "team-event")
     page("contact", "Contact Our Team in Austin, TX", f"Contact Executive Financial Partners at {PHONE} or {EMAIL} with questions about coverage and careers. Our office is at {ADDRESS}.", contact(), "sunrise", "ContactPage")
     for key, detail in PLAN_PAGES.items():
-        page(detail["slug"], detail["title"], detail["lead"], product_page(key), key)
+        page(detail["slug"], detail["title"], detail["lead"], product_page(key), "austin-small")
     page("return-of-premium", "How Return of Premium Works",
-         "Learn how claims, policy terms and eligibility affect return of premium on supplemental insurance. Explore questions to ask your agent.", premium_page(), "family-mobile")
+         "Learn how claims, policy terms and eligibility affect return of premium on supplemental insurance. Explore questions to ask your agent.", premium_page(), "austin-small")
     for key, member in TEAM.items():
         page(key, f"{member['name']}, {member['role']}", f"Meet {member['name']} at {COMPANY}. {member['intro']}.", profile(key, member), person_photo(key, member), "ProfilePage")
-    print(f"Built {8 + len(TEAM) + len(PLAN_PAGES)} static pages in {OUTPUT}")
+    print(f"Built {9 + len(TEAM) + len(PLAN_PAGES)} static pages in {OUTPUT}")
