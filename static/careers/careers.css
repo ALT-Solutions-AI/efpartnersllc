@@ -328,7 +328,11 @@
 }
 @media(prefers-reduced-motion:no-preference){
   .ep-culture.waiting .ep-slide{opacity:0;transform:translateX(62%)}
-  .ep-slide{transition:opacity .64s,transform 1.1s cubic-bezier(.16,.73,.22,1)}
+  .ep-culture:not(.waiting) .ep-slide{transition:opacity .8s,transform 1.4s cubic-bezier(.16,.73,.22,1)}
+  .career-why .agent-stage.reveal-in{animation-duration:900ms}
+  @media(max-width:720px){
+    .career-why .agent-stage.reveal-in{animation-duration:700ms}
+  }
   .ep-running .ep-still img,.ep-culture .ep-running .ep-chapter img{animation:ep-video-zoom 10s linear both}
   .ep-chapter:not([hidden]){animation:ep-in .38s var(--ease) both}
   @keyframes ep-video-zoom{to{transform:scale(1.055)}}

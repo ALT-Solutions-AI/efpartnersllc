@@ -10,7 +10,7 @@ from hashlib import sha256
 
 from careers import render_careers
 
-from content import CAREER_PHOTOS, LEADERS, CAREER_OVERVIEW, PREMIUM_FILMS, TEAM_PHOTOS, TEAM_VOICES
+from content import CAREER_PHOTOS, LEADERS, CAREER_OVERVIEW, TEAM_PHOTOS, TEAM_VOICES
 from content import PLAN_PAGES, PLAN_TOPICS, PREMIUM_QUESTIONS, CAREER_QUESTIONS, FIELD_WORK
 from content import ADDRESS, AGENTS, COMPANY, EMAIL, OFFICE, PHONE, PLANS, QUESTIONS, SPOTLIGHTS, TEAM, TESTIMONIALS, VALUES
 
@@ -193,6 +193,9 @@ def page_assets(slug):
         return ['careers.css', '../word-rise.css', 'careers.js', '../word-rise.js']
     if slug == 'what-we-do':
         return ['premium-player.css', 'premium-player.js', 'compare.css', 'compare.js',
+                '../word-rise.css', '../word-rise.js']
+    if slug == 'return-of-premium':
+        return ['../what-we-do/premium-player.css', '../what-we-do/premium-player.js',
                 '../word-rise.css', '../word-rise.js']
     if slug in PRODUCTS:
         return ['../what-we-do/compare.css', '../plan-pages.css', '../what-we-do/compare.js']
@@ -484,7 +487,12 @@ def quote_section():
     </section>"""
 
 
-def questions(entries):
+def questions(entries, reveal=False):
+    if reveal:
+        return '<div class="questions">' + "".join(
+            f'<details><summary><span data-rise>{title}</span></summary><p data-rise="answer">{answer}</p></details>'
+            for title, answer in entries
+        ) + '</div>'
     return '<div class="questions">' + "".join(
         f'<details><summary>{title}</summary><p>{answer}</p></details>'
         for title, answer in entries
@@ -504,7 +512,7 @@ def home():
                  data-wide="@/assets/austin-hero.mp4" data-small="@/assets/austin-small.mp4"></video>
         </div>
         <div class="wrap hero-inner">
-          <h1 id="home-heading">Protection<br>for the life<br>you’ve built.</h1>
+          <h1 id="home-heading"><span>Protection</span> <span>for the life</span> <span>you’ve built.</span></h1>
           {link('return-of-premium/', '<span>with return of premium</span>', 'hero-premium')}
           <div class="hero-links">
             <a href="#coverage" class="text-link">Our coverage</a>
@@ -781,8 +789,8 @@ def spotlight():
     </section>"""
 
 
-def premium_feature():
-    return """\n      <div class="premium-feature" role="region" aria-label="Return of Premium">
+def premium_feature(destination="@/return-of-premium/"):
+    return f"""\n      <div class="premium-feature" role="region" aria-label="Return of Premium">
         <div class="ep-video" id="field-film">
           <video playsinline controls preload="none" aria-label="Austin delivering Return of Premium checks"
                  poster="@/assets/return-of-premium.webp" src="@/careers/media/efp-testimonial-16x9.mp4">
@@ -794,7 +802,7 @@ def premium_feature():
             <span><b>Return of Premium</b><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3L17 10L5 17Z"/></svg></i></span>
           </button>
         </div>
-        <a class="text-link" href="@/return-of-premium/">How Return of Premium Works</a>
+        <a class="text-link" href="{destination}">How Return of Premium Works</a>
         <p class="film-note">Return of Premium varies by state.</p>
       </div>"""
 
@@ -821,10 +829,6 @@ def coverage():
             </div>
           </details>""")
     panels = "\n".join(plans)
-    faq = "".join(
-        f'<details><summary><span data-rise>{q}</span></summary><p data-rise="answer">{a}</p></details>'
-        for q, a in QUESTIONS
-    )
     return f"""
     <section class="wrap split section coverage-intro">
       <div class="copy">
@@ -850,7 +854,7 @@ def coverage():
       <div class="copy"><h2>Coverage questions</h2>
         <p><a class="inline" href="@/return-of-premium/">How Return of Premium Works</a></p>
       </div>
-      <div class="questions">{faq}</div>
+      {questions(QUESTIONS, reveal=True)}
       <svg class="coverage-mark" viewBox="0 0 430 132" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <g>
           <path d="M96 12H4V120H96"/>
@@ -981,8 +985,6 @@ def career_overview():
 
 
 def premium_page():
-    media = film_series(PREMIUM_FILMS, "Return of premium", "family-mobile") or f"""
-      <div class="scene">{photo('austin-small', 'Parents walking with their children', eager=True)}</div>"""
     return f"""
     <section class="wrap split section product">
       <div class="copy">
@@ -990,11 +992,11 @@ def premium_page():
         <p>Some policies let you receive eligible premiums back at the end of a specified term, less any claims paid. The amount and timing depend on the policy you choose.</p>
         {link('contact/?plan=premium', 'Ask About Return of Premium')}
       </div>
-      {media}
+      {premium_feature("#policy-questions")}
     </section>
-    <section class="pale"><div class="wrap section split answers">
+    <section class="pale" id="policy-questions"><div class="wrap section split answers">
       <div class="copy"><h2>What to check in your policy</h2>{link('what-we-do/#plans', 'Compare Plans', 'text-link')}</div>
-      {questions(PREMIUM_QUESTIONS)}
+      {questions(PREMIUM_QUESTIONS, reveal=True)}
     </div></section>"""
 
 

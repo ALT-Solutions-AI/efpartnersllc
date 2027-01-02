@@ -437,6 +437,35 @@ function tracePlanFrames() {
 }
 tracePlanFrames();
 
+// Measure the balanced paragraph at its current width, then restore the original
+// text node after the entrance so it can reflow freely at any zoom or width.
+async function revealBannerLines(block) {
+  const text = block.firstChild;
+  const range = document.createRange();
+  const starts = [];
+  let lastTop;
+  for (const word of text.data.matchAll(/\S+/g)) {
+    range.setStart(text, word.index);
+    range.setEnd(text, word.index + 1);
+    const top = range.getBoundingClientRect().top;
+    if (top !== lastTop) starts.push(word.index);
+    lastTop = top;
+  }
+  const lines = starts.map((start, i) => {
+    const line = document.createElement("span");
+    line.className = "opening-line";
+    line.textContent = text.data.slice(start, starts[i + 1]);
+    line.style.setProperty("--line-delay", i * 65 + "ms");
+    return line;
+  });
+  const restore = () => block.replaceChildren(text);
+  block.replaceChildren(...lines);
+  window.addEventListener("resize", restore, {once: true});
+  await Promise.allSettled(block.getAnimations({subtree: true}).map(a => a.finished));
+  window.removeEventListener("resize", restore);
+  restore();
+}
+
 function startReveals() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   if (reduced.matches || !("IntersectionObserver" in window)) return;
@@ -446,6 +475,7 @@ function startReveals() {
   const agentThreshold = .14;
   const band = document.querySelector(".agency-band");
   const bandThreshold = .45;
+  const openingTime = performance.now();
   const premiumFeature = document.querySelector(".premium-feature");
   const filmThreshold = .12;
   const thresholds = [0];
@@ -477,13 +507,29 @@ function startReveals() {
       if (!isIntersecting) continue;
       // A jump or a fast scroll can land directly on the content. Show it immediately.
       const top = boundingClientRect.top;
-      if (isDestination(target) || (top < innerHeight * .5 && target !== premiumFeature)) {
+      if (isDestination(target) || (top < innerHeight * .5 && target !== premiumFeature && target.parentElement !== band)) {
         finish(target);
         continue;
       }
       // Wait until enough of the portrait is on screen to see it slide in.
       if (target === agentStage && intersectionRatio < agentThreshold) continue;
-      if (target.parentElement === band && intersectionRatio < bandThreshold) continue;
+      if (target.parentElement === band) {
+        if (intersectionRatio < bandThreshold && top > 0) continue;
+        // Start after the hero on landing, or immediately on a later scroll.
+        const start = Math.max(0, 590 - (performance.now() - openingTime));
+        if (target.matches("p") && target.getAnimations && target.childNodes.length === 1 &&
+            target.firstChild?.nodeType === Node.TEXT_NODE) {
+          // Measure just before the first line moves, after the preloaded font settles.
+          observer.unobserve(target);
+          setTimeout(() => {
+            if (!target.classList.contains("reveal-pending")) return;
+            finish(target);
+            revealBannerLines(target);
+          }, start + 130);
+          continue;
+        }
+        target.style.setProperty("--reveal-delay", start + "ms");
+      }
       if (target === premiumFeature && intersectionRatio < filmThreshold && top > 0) continue;
       // Use the observer's row positions so wrapped cards start a fresh sequence.
       if (target.matches(cards)) {
@@ -498,9 +544,9 @@ function startReveals() {
     }
   }, { rootMargin: "24px 0px 4px", threshold: thresholds });
 
-  // The featured film also enters on first load when it's beside the intro copy.
+  // The featured film and homepage banner also enter on first load.
   const pending = Array.from(document.querySelectorAll(targets.join(","))).filter(item =>
-    (item === premiumFeature || item.getBoundingClientRect().top >= innerHeight) && !isDestination(item)
+    (item === premiumFeature || item.parentElement === band || item.getBoundingClientRect().top >= innerHeight) && !isDestination(item)
   );
   for (const item of pending) {
     item.classList.add("reveal-pending");

@@ -305,6 +305,7 @@ p.fine { font-size: .92rem; margin: 22px 0; }
   padding: 22px max(0px, 76px - var(--gutter)) clamp(26px, 5svh, 78px) 0;
 }
 .hero h1 { font-size: clamp(1.75rem, 2.65vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; text-wrap: initial; }
+#home-heading span { display: block; }
 .hero-links { display: flex; align-items: center; gap: clamp(16px, 1.55vw, 28px); margin-top: 10px; }
 .hero-links .text-link { display: grid; place-items: center; min-height: 44px; padding: 4px 0 0; line-height:1.5; }
 .hero-premium {
@@ -662,7 +663,12 @@ blockquote { font-size: clamp(1.875rem, 2.65vw, 3.25rem); line-height: 1.22; let
 .page-intro p { max-width: 41ch; margin: 0 0 4px; }
 .team-lead blockquote { font-size: clamp(1.625rem, 2.15vw, 2.375rem); line-height: 1.32; }
 .team-lead blockquote { margin-top: 34px; max-width: 38ch; }
-.team-lead .role { margin-bottom: 0; }
+.team-lead .role {
+  margin-bottom: 0;
+  /* Keep the champagne hue, deepened for small text on white. */
+  color: #90682d;
+}
+.team-lead .agent-role { font-weight: 550; }
 .team-lead .portrait {
   align-self: center;
   width: min(100%, 550px);
@@ -1339,9 +1345,28 @@ body:not(.home,.contact) footer { border-top: 1px solid var(--line); }
     animation-duration: 680ms;
     animation-timing-function: cubic-bezier(.22, .68, .3, 1);
   }
-  .agency-band > .reveal-in {
-    --reveal-rise: 8px;
-    --reveal-delay: 160ms;
+  /* Moving the lower clip edge with the text keeps each line inside its own row. */
+  @keyframes opening-line {
+    from { transform: translateY(100%); clip-path: inset(0 0 100%); }
+    to { transform: none; clip-path: inset(0); }
+  }
+  @keyframes opening-fade { from { opacity: 0; } to { opacity: 1; } }
+  .home-opening { --opening-ease: cubic-bezier(.22,.7,.25,1); }
+  #home-heading span { animation: opening-line 520ms var(--opening-ease) backwards; }
+  #home-heading span:nth-child(2) { animation-delay: 90ms; }
+  #home-heading span:nth-child(3) { animation-delay: 180ms; }
+  .home-opening .hero-premium {
+    --reveal-rise: 9px;
+    animation: reveal 420ms var(--opening-ease) 325ms backwards;
+  }
+  .home-opening .hero-links { animation: opening-fade 360ms ease-out 480ms backwards; }
+  .home-opening .hero-inner:focus-within > a,
+  .home-opening .hero-inner:focus-within .hero-links { opacity: 1 !important; transform: none !important; }
+  .agency-band h2.reveal-in { --reveal-rise: 8px; animation-duration: 420ms; }
+  .agency-band p:has(.opening-line) { width: 100%; }
+  .agency-band .opening-line {
+    display: block;
+    animation: opening-line 400ms var(--opening-ease) var(--line-delay) backwards;
   }
   @media (max-width: 720px) {
     .reveal-in { --reveal-rise: 12px; animation-duration: 450ms; }

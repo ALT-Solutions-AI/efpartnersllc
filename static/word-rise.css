@@ -5,6 +5,7 @@
     display: block;
     animation: ep-word-rise .55s cubic-bezier(.22,.68,.24,1) var(--delay) both;
   }
+  .rise-repeat .rise-mask > span { animation-duration: .38s; }
   @keyframes ep-word-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
   :focus-within > .rise-ready, .rise-ready:focus-within { opacity: 1; }
   :is(summary, p):focus-within .rise-mask > span { animation: none; }

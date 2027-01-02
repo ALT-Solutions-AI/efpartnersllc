@@ -11,7 +11,7 @@
     while (walker.nextNode()) {
       if (walker.currentNode.data.trim()) text.push(walker.currentNode);
     }
-    const step = block.dataset.rise === 'answer' ? 26 : 55;
+    const step = block.classList.contains('rise-repeat') ? 12 : block.dataset.rise === 'answer' ? 26 : 55;
     let delay = 0;
     const masks = [];
     for (const node of text) {
@@ -46,6 +46,14 @@
   for (const block of document.querySelectorAll('[data-rise]')) {
     block.classList.add('rise-ready');
     observer.observe(block);
+    if (block.dataset.rise !== 'answer') continue;
+    const details = block.closest('details');
+    // Re-arm only the answer. Keep the question and keyboard focus steady.
+    details.addEventListener('toggle', () => {
+      if (details.open || motion.matches) return;
+      block.classList.add('rise-ready', 'rise-repeat');
+      observer.observe(block);
+    });
   }
   motion.addEventListener('change', () => {
     observer.disconnect();
