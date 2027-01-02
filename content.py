@@ -51,7 +51,7 @@ QUESTIONS = [
 # Add intro and bio for a profile, and an approved excerpt in SPOTLIGHTS for the carousel.
 LEADERS = {
     "cienna": {
-        "name": "Cienna Arrieta", "role": "Market Director",
+        "name": "Cienna Arrieta", "role": "Market Director", "photo": "cienna-arrieta",
         "background": "Strength and conditioning coach",
         "intro": "What a Strength Coach Brings to a Sales Team",
         "bio": [
@@ -70,22 +70,22 @@ LEADERS = {
         ],
     },
     "chase-pulliam": {
-        "name": "Chase Pulliam", "role": "Field Director", "placeholder": "pennybacker",
+        "name": "Chase Pulliam", "role": "Field Director", "photo": "chase-pulliam",
     },
     "hunter-cathey": {
-        "name": "Hunter Cathey", "role": "Field Director", "placeholder": "sunrise",
+        "name": "Hunter Cathey", "role": "Field Director", "photo": "hunter-cathey",
     },
     "hunter-willhoite": {
-        "name": "Hunter Willhoite", "role": "Field Director", "placeholder": "austin-lake",
+        "name": "Hunter Willhoite", "role": "Field Director", "photo": "hunter-willhoite",
     },
     "blake-beaver": {
-        "name": "Blake Beaver", "role": "Field Director", "placeholder": "pennybacker",
+        "name": "Blake Beaver", "role": "Field Director", "photo": "blake-beaver",
     },
     "chandlar-ifft": {
-        "name": "Chandlar Ifft", "role": "Field Director", "placeholder": "austin-lake",
+        "name": "Chandlar Ifft", "role": "Field Director", "photo": "chandlar-ifft",
     },
     "kait-schwan": {
-        "name": "Kait Schwan", "role": "Field Director", "placeholder": "sunrise",
+        "name": "Kait Schwan", "role": "Field Director", "photo": "kait-schwan",
     },
 }
 
@@ -98,13 +98,16 @@ TEAM = {
             "Austin lives in Austin, TX, and began his career with Family Heritage in July 2019. A graduate of Augustana College with a Bachelor of Science in Finance and Marketing, Austin was also a four-year collegiate athlete (football)—an experience that helped shape the discipline, competitiveness, and work ethic he brings to his career today.",
             "Austin chose this career for the opportunity to achieve financial independence, build long-term residual income, and create a future driven by performance. He values the flexibility he has earned, being rewarded for the value he creates, and representing products that make a meaningful difference for individuals, families, and businesses.",
             "Austin has sold more than $1.7 million in personal premium and currently ranks 38th All-Time in Top First-Year sales performance. In 2023, he finished as the #2 recruiter in the company and has consistently developed top talent, with more than half of his team ranking among the top 140 producers nationwide each year.",
+            "Austin Nice got his start as a sales agent. In 2019, he founded Executive Financial Partners in Austin, Texas, to give others the chance to build a career helping families.",
             "Today, Austin serves as a Regional Director and leads the Executive team, a top-performing sales team and one of the top three teams company-wide. What makes the Executive team especially unique is that the majority of its agents have no prior background in sales or insurance, a testament to the strength of its culture, training, and commitment to developing people. One of Austin’s greatest passions is helping others reach their full potential while achieving greater freedom and financial independence through their careers.",
+            "One of the most rewarding parts of Austin’s job is watching agents grow into leaders. Before joining the team, Cienna Arrieta spent two years coaching athletes at D1 Sports Performance. Today she’s a market director.",
+            "Detlynd Snow joined in 2023 after earning a business degree at the University of Colorado. As a field director, he wants to give others the same chance to build a career helping families.",
             "Austin is married to his wife Ashley and together they have a daughter named Harper. Outside of work, he enjoys working out, spending time with friends and family, and wake surfing on Lake Travis.",
         ],
     },
     **{key: person for key, person in LEADERS.items() if person.get("bio") and person.get("intro")},
     "haley": {
-        "name": "Haley B.", "role": "Operations Manager",
+        "name": "Haley Bowlin", "role": "Operations Manager",
         "intro": "From Travel Nursing to Agency Operations",
         "bio": [
             "I’m originally from Central Illinois, where I received my Bachelor of Science in Nursing from Illinois State University. I worked as a registered nurse in Colorado and then as a travel nurse in Washington, Arizona and Texas.",
@@ -246,4 +249,31 @@ CAREER_PHOTOS = [
     ("5569", "The audience watching the awards presentation", 56),
     ("1054", "Austin Nice recognized on stage", 45),
     ("0315", "Team members in red at a baseball game", 52),
+    ("8119", "The team gathered on a terrace overlooking the hills at sunset", 75),
+    ("8753", "Teammates joining hands on a beach volleyball court", 50),
 ]
+
+
+# Short headings and illustration keys for the three panels on each plan.
+PLAN_TOPICS = {
+    "accident": [
+        ('Time off', 'After an injury', 'calendar'),
+        ('Coverage', 'Qualifying injuries', 'policy'),
+        ('Benefits', 'Amounts and limits', 'receipt'),
+    ],
+    "cancer": [
+        ('Treatment', 'Costs away from home', 'care'),
+        ('Coverage', 'When a policy pays', 'policy'),
+        ('Travel', 'Trips to the clinic', 'travel'),
+    ],
+    "heart": [
+        ('Recovery', 'Household expenses', 'recovery'),
+        ('Coverage', 'Qualifying conditions', 'policy'),
+        ('Rehab', 'Care after treatment', 'care'),
+    ],
+    "hospital": [
+        ('A hospital stay', 'Costs for your family', 'hospital'),
+        ('Benefits', 'Hospital and ICU care', 'receipt'),
+        ('Admission', 'Emergency room visits', 'care'),
+    ],
+}

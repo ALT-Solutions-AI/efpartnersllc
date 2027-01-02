@@ -1,0 +1,66 @@
+@font-face {
+  font-family: "Executive Serif";
+  src: url(../assets/serif.woff2) format("woff2");
+  font-display: swap;
+}
+.spotlight-intro {
+  display: grid;
+  grid-template-columns: 46% 49%;
+  grid-template-areas: "title photo" "intro photo";
+  column-gap: 5%;
+  align-content: center;
+  padding-block: clamp(52px, 5.25vw, 98px);
+}
+.spotlight-heading { grid-area: title; align-self: end; }
+.spotlight-heading h1 {
+  font-size: clamp(1.75rem, 3.06vw, 3.15rem);
+  letter-spacing: -.034em;
+  margin: 0;
+  text-align: left;
+}
+.spotlight-heading .spotlight-line {
+  margin: 12px 0 0;
+  font: 400 clamp(1.45rem, 2.38vw, 2.5rem)/1.18 "Executive Serif", Georgia, serif;
+  letter-spacing: -.032em;
+  color: var(--ink);
+  text-align: left;
+  text-wrap: balance;
+}
+.spotlight-text { grid-area: intro; align-self: start; }
+.spotlight-copy {
+  text-align: left;
+  text-wrap: pretty;
+  color: var(--ink);
+  margin: 0;
+  max-width: 48ch;
+  font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+  line-height: 1.5;
+}
+.spotlight-text::before {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  background: #c29a64;
+  margin-block: clamp(17px, 1.8vw, 32px);
+}
+.spotlight-text .button { margin-top: clamp(24px, 2.15vw, 38px); }
+.spotlight-photo { grid-area: photo; align-self: center; width: 100%; height: auto; }
+.spotlight-intro dialog .agent-name { display: inline-block; padding-block: 5px; }
+.spotlight-intro dialog p + p { border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 900px) {
+  .spotlight-intro {
+    max-width: 650px;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "title" "photo" "intro";
+    row-gap: clamp(23px, 4vw, 34px);
+    padding-block: clamp(32px, 6.5vw, 54px);
+  }
+  .spotlight-heading h1 { font-size: clamp(1.38rem, 7.03vw, 3rem); }
+  .spotlight-heading .spotlight-line { font-size: clamp(1.15rem, 5.4vw, 2.18rem); margin-top: 8px; }
+  .spotlight-text::before { display: none; }
+  .spotlight-copy { font-size: clamp(1.0625rem, 2.55vw, 1.25rem); max-width: 56ch; }
+}
+@media (max-width: 350px) {
+  .spotlight-copy { font-size: 1rem; }
+}

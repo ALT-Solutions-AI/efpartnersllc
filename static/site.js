@@ -70,6 +70,7 @@ window.addEventListener("pageshow", () => setMenu(false));
 
 function startFilm(video) {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const compact = matchMedia(video.previousElementSibling.querySelector("source").media);
   const saveData = navigator.connection?.saveData;
   if (!video.canPlayType("video/mp4")) return;
   let blocked = false;
@@ -82,7 +83,7 @@ function startFilm(video) {
     }
     if (!video.src) {
       video.muted = true;
-      video.src = matchMedia("(max-width: 720px)").matches ? video.dataset.small : video.dataset.wide;
+      video.src = compact.matches ? video.dataset.small : video.dataset.wide;
     }
     video.play().catch(error => {
       if (error.name !== "AbortError") blocked = true;
@@ -97,6 +98,13 @@ function startFilm(video) {
     video.classList.remove("ready");
   });
   motion.addEventListener("change", sync);
+  compact.addEventListener("change", () => {
+    if (!video.src) return;
+    video.classList.remove("ready");
+    video.removeAttribute("src");
+    video.load();
+    sync();
+  });
   document.addEventListener("visibilitychange", sync);
   // A strip of film hidden behind the sticky header is no longer in view.
   let visibility;

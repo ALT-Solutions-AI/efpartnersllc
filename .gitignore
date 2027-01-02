@@ -6,6 +6,7 @@
 /.github/*
 !/.github/README.md
 !/build.py
+!/careers.py
 !/content.py
 !/preview.py
 !/vercel.json

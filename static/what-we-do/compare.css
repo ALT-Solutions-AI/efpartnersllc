@@ -1,0 +1,152 @@
+/* Shared by Compare Plans and the individual coverage pages. */
+#plans .plans { max-width: none; }
+.plan-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px 3%;
+  margin-bottom: clamp(30px, 3vw, 52px);
+}
+.plan-intro h2, .plan-intro .fine { margin: 0; }
+.plan-intro .fine { max-width: 48%; font-size: var(--body-size); }
+.plan-panels {
+  --accent-line: #e7c796;
+  --divider: #404040;
+  --inset: clamp(20px, 1.8vw, 32px);
+  --ease: cubic-bezier(.22,.68,.24,1);
+  color: white;
+  background: #121212;
+}
+.plan-panels details { position: relative; border: none; }
+.plan-panels details[open] { background: #202020; }
+.plan-panels details::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent-line);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.plan-panels details[open]::before { transform: scaleX(1); }
+.plan-panels summary {
+  cursor: pointer;
+  color: white;
+  font-size: clamp(1.375rem, 1.9vw, 2rem);
+  font-weight: 550;
+  letter-spacing: -.032em;
+  line-height: 1.13;
+  padding: var(--inset);
+}
+.plan-panels summary:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -6px; }
+.plan-panels summary small { color: #ccc; font-size: clamp(.9375rem, 1.1vw, 1.125rem); line-height: 1.45; }
+.plan-panels .plan-icon {
+  width: clamp(64px, 5.15vw, 84px);
+  padding: clamp(9px, .78vw, 13px);
+  background: #f8f7f4;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.plan-panels .plan-content { max-width: none; padding: var(--inset); }
+.plan-panels .plan-content h3 { font-size: clamp(1.125rem, 1.45vw, 1.5rem); line-height: 1.3; }
+.plan-panels .plan-content p { color: #ddd; line-height: 1.55; font-size: clamp(1rem, 1.18vw, 1.125rem); }
+.plan-panels .actions { gap: 12px 22px; margin-top: 24px; }
+.plan-panels .text-link { text-wrap: nowrap; }
+.plan-panels .text-link:focus-visible { outline-color: var(--accent-line); }
+
+@media (min-width: 1001px) {
+  /* A fixed text width keeps the paragraph from rewrapping as its panel opens. */
+  .plan-panels { display: flex; container-type: inline-size; --rail: 17.5cqw; }
+  .plan-panels details {
+    flex: 0 0 var(--rail);
+    min-width: 0;
+    min-height: clamp(405px, 31vw, 470px);
+    overflow: hidden;
+  }
+  .plan-panels details + details { border-left: 1px solid var(--divider); }
+  .plan-panels details[open], .plan-panels:not(:has([open])) details { flex-grow: 1; }
+  .plan-panels summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--rail) - 1px);
+    padding-block: calc(var(--inset) + 7px);
+  }
+  .plan-panels summary::before, .plan-panels summary::after { content: none; }
+  .plan-panels summary :is(.plan-icon, .topic-art) { order: 1; margin-top: auto; }
+  .plan-panels .plan-content {
+    width: calc(100cqw - var(--panel-count, 4) * var(--rail) - 4px);
+    margin-left: var(--rail);
+    padding: calc(var(--inset) + 9px) var(--inset) 32px 0;
+  }
+}
+@media (max-width: 1000px) {
+  .plan-intro { flex-direction: column; }
+  .plan-intro .fine { max-width: 62ch; }
+  .plan-panels details + details { border-top: 1px solid var(--divider); }
+  .plan-panels summary {
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    padding-right: 52px;
+    font-size: clamp(1.2rem, 3.4vw, 1.6rem);
+  }
+  .plan-panels summary::after, .plan-panels summary::before { right: var(--inset); background: var(--accent-line); width: 15px; }
+  .plan-panels summary :is(.plan-icon, .topic-art) { grid-row: 1 / 3; width: clamp(44px, 10vw, 58px); padding: clamp(6px, 1.45vw, 9px); }
+  .plan-panels summary small { grid-column: 2; }
+  .plan-panels .plan-content { padding-block: 4px 28px; }
+  .plan-panels .actions { margin-top: 12px; }
+}
+@media (max-width: 480px) {
+  .plan-panels { --inset: 17px; }
+  .plan-panels summary { column-gap: 12px; padding-right: 43px; }
+  .plan-panels .actions { gap: 8px 16px; }
+}
+
+/* Keep the mark in the open column. On phones the answers come first. */
+.coverage-mark {
+  display: block;
+  width: min(88%, 410px);
+  color: #b39260;
+  stroke-width: 1.65;
+}
+@media (min-width: 721px) {
+  #questions.answers { grid-template-rows: auto 1fr; row-gap: clamp(42px, 4.2vw, 68px); }
+  #questions .questions { grid-area: 1 / 2 / 3 / 3; }
+}
+@media (max-width: 720px) {
+  .coverage-mark { width: min(48%, 200px); justify-self: center; margin-top: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plan-panels details { transition: flex-grow .48s var(--ease), background-color .35s; }
+  .plan-panels details::before { transition: transform .42s var(--ease); }
+  .plan-panels details[open] .plan-content { animation: plan-copy .32s var(--ease) .12s backwards; }
+  @keyframes plan-copy { from { opacity: 0; transform: translateY(6px); } }
+
+  .plan-icon.draw-ready > *, .coverage-mark.draw-ready path { opacity: 0; }
+  .plan-icon.drawing > :not([stroke="none"]), .coverage-mark.drawing path {
+    stroke-dasharray: 1;
+    animation: plan-trace .68s cubic-bezier(.32,.08,.28,1) var(--start) backwards;
+  }
+  .plan-icon.drawing > :nth-child(n+3) { animation-delay: calc(var(--start) + .26s); animation-duration: .44s; }
+  .plan-icon.drawing > .tint {
+    animation: plan-trace .42s ease-out calc(var(--start) + .32s) backwards,
+               plan-fill .22s ease-out calc(var(--start) + .66s) backwards;
+  }
+  .plan-icon.drawing > [stroke="none"] { animation: plan-tone .38s var(--ease) calc(var(--start) + .66s) backwards; }
+  @keyframes plan-trace { from { stroke-dashoffset: 1; opacity: 0; } 9% { opacity: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes plan-fill { from { fill-opacity: 0; } }
+  @keyframes plan-tone { from { opacity: 0; transform: translate(0,0); } }
+
+  .coverage-mark.drawing path { animation-duration: 1.15s; animation-delay: calc(var(--letter, 0s) + var(--strand, 0s)); }
+  .coverage-mark path:nth-child(2) { --strand: .025s; }
+  .coverage-mark path:nth-child(3) { --strand: .05s; }
+  .coverage-mark path:nth-child(4) { --strand: .075s; }
+  .coverage-mark path:nth-child(5) { --strand: .1s; }
+  .coverage-mark path:nth-child(6) { --strand: .32s; }
+  .coverage-mark g:nth-child(2) { --letter: .14s; }
+  .coverage-mark g:nth-child(3) { --letter: .28s; }
+  .coverage-mark.drawing .coverage-pulse { animation-delay: .92s; animation-duration: .68s; }
+}
