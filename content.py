@@ -149,7 +149,7 @@ COV_PREVIEWS = [
     ("What we offer", "austin-hero", "Our agents explain accident, cancer, heart attack and stroke coverage, as well as intensive care and hospital benefits. They help families compare plans and decide what fits."),
 ]
 PREMIUM_FILMS = []
-TEAM_PHOTOS = [("team-event", "Executive Financial Partners at a Globe Life event")]
+TEAM_PHOTOS = [("home-team-event", "Executive Financial Partners at a Globe Life event")]
 TEAM_VOICES = {
     "haley": "My favorite part about the Executive team is the lifelong friendships I’ve made.",
     "cienna": "I’ve found a team worth fighting for while pursuing work that helps others.",

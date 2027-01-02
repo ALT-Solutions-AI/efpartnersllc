@@ -380,9 +380,16 @@ def team_quotes():
     for i, (key, quote) in enumerate(TEAM_VOICES.items()):
         person = TEAM[key]
         image, title = TEAM_PHOTOS[i % len(TEAM_PHOTOS)]
+        scene = photo(image, title)
+        if image == "home-team-event":
+            scene = f"""<picture>
+            <source type="image/avif" srcset="@/assets/{image}.avif 752w, @/assets/{image}-large.avif 1548w"
+                    sizes="auto, (max-width: 720px) 88vw, min(46.3vw, 770px)">
+            {scene}
+          </picture>"""
         notes.append(f"""
         <figure data-panel="{key}">
-          <div class="scene">{photo(image,title)}</div>
+          <div class="scene">{scene}</div>
           <figcaption>{photo(person_photo(key,person),"")}
             <div><p>“{quote}”</p><p class="attribution">{link(key+'/',person['name'],'inline agent-name')} · <span class="agent-role">{person['role']}</span></p></div>
           </figcaption>
